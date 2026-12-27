@@ -1,0 +1,7 @@
+#EXTM3U x-tvg-url="http://10.0.2.2:8088/epg.xml"
+#EXTINF:-1 tvg-id="file.sport.bg" tvg-name="Файлов спорт" tvg-logo="http://10.0.2.2:8088/logos/sportplus.png" group-title="Спорт" tvg-chno="101",Файлов спорт
+https://test-streams.mux.dev/test_001/stream.m3u8
+#EXTINF:-1 tvg-id="file.cinema.bg" tvg-name="Файлово кино" tvg-logo="http://10.0.2.2:8088/logos/kinostar.png" group-title="Филми" tvg-chno="102",Файлово кино
+https://test-streams.mux.dev/x36xhzz/x36xhzz.m3u8
+#EXTINF:-1 tvg-id="file.music.bg" tvg-name="Файлова музика" tvg-logo="http://10.0.2.2:8088/logos/muzikatv.png" group-title="Музика" tvg-chno="103",Файлова музика
+https://test-streams.mux.dev/pts_shift/master.m3u8

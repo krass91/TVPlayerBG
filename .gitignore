@@ -1,0 +1,25 @@
+# Build output and caches
+build/
+app/build/
+.gradle/
+.kotlin/
+local.properties
+*.log
+
+# IDE / OS
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
+
+# Local distributions: the repo ships only the current APK in the root
+dist/
+/TVPlayerBG-*.apk
+!/TVPlayerBG-1.5.1.apk
+
+# Test runtime artefacts
+tests/*.log
+
+# Python cache
+__pycache__/
+*.pyc
