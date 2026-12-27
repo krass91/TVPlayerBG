@@ -1,5 +1,8 @@
 package com.tvplayerbg.app.ui
 
+import android.Manifest
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
@@ -28,6 +31,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronRight
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.History
 import androidx.compose.material.icons.rounded.Info
@@ -45,7 +49,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -56,13 +62,18 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalLifecycleOwner
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.LifecycleEventObserver
 import com.tvplayerbg.app.AppController
 import com.tvplayerbg.app.model.Category
+import com.tvplayerbg.app.util.StorageAccess
 
 private enum class SettingsSection(val label: String, val icon: ImageVector, val eyebrow: String, val description: String) {
     PLAYBACK("Възпроизвеждане", Icons.Rounded.PlayArrow, "ПЛЕЙЪР", "Буфер, картина и автоматично пускане"),
@@ -416,7 +427,79 @@ private fun InterfaceSettings(controller: AppController) {
 }
 
 @Composable
+private fun FileAccessCard(controller: AppController) {
+    val context = LocalContext.current
+    var tick by remember { mutableIntStateOf(0) }
+    val granted = remember(tick) { StorageAccess.hasFileAccess(context) }
+    val owner = LocalLifecycleOwner.current
+    DisposableEffect(owner) {
+        val observer = LifecycleEventObserver { _, event -> if (event == Lifecycle.Event.ON_RESUME) tick++ }
+        owner.lifecycle.addObserver(observer)
+        onDispose { owner.lifecycle.removeObserver(observer) }
+    }
+    val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { tick++ }
+    GlassPanel(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(42.dp)
+                        .background(Palette.Cyan.copy(alpha = 0.10f), RoundedCornerShape(12.dp))
+                        .border(1.dp, Palette.Cyan.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.FolderOpen, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(21.dp))
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Достъп до файлове", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(
+                        "За избор на локален M3U файл от паметта на устройството (важно за Amazon Fire TV и TV кутии без файлов мениджър).",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                        color = Palette.TextSecondary
+                    )
+                }
+                Spacer(Modifier.width(10.dp))
+                Tag(if (granted) "РАЗРЕШЕНО" else "НЕ Е РАЗРЕШЕНО", color = if (granted) Palette.Green else Palette.Amber)
+            }
+            Spacer(Modifier.height(12.dp))
+            if (granted) {
+                Text(
+                    "TVPlayerBG има достъп до файловете. При „Избери M3U файл от устройството“ ще се отвори системният избор или вграденият преглед на папки.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                    color = Palette.TextSecondary
+                )
+            } else {
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                    PrimaryPill(
+                        text = if (android.os.Build.VERSION.SDK_INT >= 30) "Разреши достъп до файлове" else "Разреши достъп",
+                        icon = Icons.Rounded.FolderOpen,
+                        onClick = {
+                            if (android.os.Build.VERSION.SDK_INT >= 30) {
+                                if (!StorageAccess.openAccessSettings(context)) permission.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                            } else {
+                                permission.launch(Manifest.permission.READ_EXTERNAL_STORAGE)
+                            }
+                        },
+                        height = 42.dp
+                    )
+                    GhostPill("Провери отново", Icons.Rounded.Refresh, { tick++ }, height = 42.dp)
+                }
+                Spacer(Modifier.height(8.dp))
+                Text(
+                    "Android не дава достъп до файлове автоматично при инсталиране — разрешете го оттук. Без него локалният M3U файл може да не е достъпен.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
+                    color = Palette.TextTertiary
+                )
+            }
+        }
+    }
+}
+
+@Composable
 private fun DataSettings(controller: AppController) {
+    FileAccessCard(controller)
+    Spacer(Modifier.height(14.dp))
     EpgGuideCard(controller)
     Spacer(Modifier.height(14.dp))
     SettingsCard {

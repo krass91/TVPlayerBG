@@ -105,8 +105,9 @@ fun HomeScreen(controller: AppController, wide: Boolean, modifier: Modifier = Mo
     LaunchedEffect(focusedPreviewKey) {
         val key = focusedPreviewKey
         if (key != null) {
-            // Short dwell so fast D-pad scrubbing does not start a dozen connections.
-            delay(450)
+            // Dwell before switching the embedded preview: long enough that fast D-pad scrubbing on
+            // slower TV sticks (Fire TV etc.) does not restart the stream on every focus step.
+            delay(800)
             if (controller.tab == AppTab.HOME) {
                 val ch = controller.channels.firstOrNull { it.key() == key }
                 if (ch != null) {

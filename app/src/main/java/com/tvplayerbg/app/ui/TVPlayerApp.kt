@@ -251,6 +251,18 @@ private fun handleRemoteKey(controller: AppController, event: KeyEvent): Boolean
                 controller.prevNextChannel(-1)
                 return true
             }
+            // Fire TV remotes have |<< and >>| buttons (KEYCODE_MEDIA_REWIND / FAST_FORWARD):
+            // while a recording plays from the archive they seek −10 / +10 s, otherwise they zap.
+            AndroidKeyEvent.KEYCODE_MEDIA_REWIND -> {
+                if (controller.archiveProgramme != null) controller.seekArchiveBy(-10_000L)
+                else controller.prevNextChannel(-1)
+                return true
+            }
+            AndroidKeyEvent.KEYCODE_MEDIA_FAST_FORWARD -> {
+                if (controller.archiveProgramme != null) controller.seekArchiveBy(10_000L)
+                else controller.prevNextChannel(1)
+                return true
+            }
             AndroidKeyEvent.KEYCODE_MEDIA_PLAY_PAUSE -> {
                 controller.togglePlayPause()
                 return true

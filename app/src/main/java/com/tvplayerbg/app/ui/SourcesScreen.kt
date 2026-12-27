@@ -80,6 +80,7 @@ import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.tvplayerbg.app.AppController
 import com.tvplayerbg.app.AppTab
+import com.tvplayerbg.app.util.StorageAccess
 import com.tvplayerbg.app.model.Profile
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -475,6 +476,8 @@ fun AddSourceDialog(controller: AppController) {
     }
     var pickedFileSize by remember(editing?.id) { mutableStateOf(existingFileContent.toByteArray(Charsets.UTF_8).size.toLong()) }
     var fileError by remember { mutableStateOf<String?>(null) }
+    // Built-in file browser (used when the device has no system document picker, e.g. Fire TV).
+    var showLocalPicker by remember { mutableStateOf(false) }
     var mac by remember(editing?.id) { mutableStateOf(editing?.mac.orEmpty()) }
     var username by remember(editing?.id) { mutableStateOf(editing?.username.orEmpty()) }
     var password by remember(editing?.id) { mutableStateOf(editing?.password.orEmpty()) }
@@ -502,6 +505,25 @@ fun AddSourceDialog(controller: AppController) {
                 fileError = null
                 formError = null
             }
+        }
+    }
+
+    /**
+     * Opens the system document picker when the device has one; otherwise (Amazon Fire TV and some
+     * TV boxes without a file manager) opens the built-in file browser. Never crashes when no
+     * activity handles the picker intent — falls back to the in-app browser instead.
+     */
+    fun openFilePicker() {
+        if (busy) return
+        fileError = null
+        if (!StorageAccess.hasSystemPicker(context)) {
+            showLocalPicker = true
+            return
+        }
+        try {
+            filePicker.launch(arrayOf("*/*"))
+        } catch (_: Throwable) {
+            showLocalPicker = true
         }
     }
 
@@ -633,7 +655,7 @@ fun AddSourceDialog(controller: AppController) {
                                     GhostPill(
                                         "Смени",
                                         Icons.Rounded.FolderOpen,
-                                        { if (!busy) filePicker.launch(arrayOf("*/*")) },
+                                        { openFilePicker() },
                                         height = 38.dp
                                     )
                                     CircleIconButton(
@@ -674,7 +696,7 @@ fun AddSourceDialog(controller: AppController) {
                                 GhostPill(
                                     "Избери M3U файл от устройството",
                                     Icons.Rounded.FolderOpen,
-                                    { if (!busy) filePicker.launch(arrayOf("*/*")) },
+                                    { openFilePicker() },
                                     height = 44.dp,
                                     tint = Palette.Cyan
                                 )
@@ -852,6 +874,21 @@ fun AddSourceDialog(controller: AppController) {
                     )
                 }
             }
+        }
+        // Built-in file browser overlay (Fire TV / devices without a system document picker).
+        if (showLocalPicker) {
+            LocalFilePicker(
+                onDismiss = { showLocalPicker = false },
+                onPicked = { text, pickedName, size ->
+                    pickedFileText = text
+                    pickedFileName = pickedName.ifBlank { "playlist.m3u" }
+                    pickedFileSize = size
+                    playlistText = ""
+                    fileError = null
+                    formError = null
+                    showLocalPicker = false
+                }
+            )
         }
     }
 }
