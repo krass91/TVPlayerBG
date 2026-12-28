@@ -16,7 +16,9 @@ TVPlayerBG е приложение за възпроизвеждане на IPTV
 • **Управление** — D-pad, CH+/CH−, цифров избор 0–9, MENU (списък с канали), GUIDE (ТВ гид), автоматично скриване на контролите след 15 секунди.
 
 **Инсталация:**
-1. Изтеглете APK файла: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
+1. Изтеглете APK файла според устройството:
+   • Android TV: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.1.apk
+   • Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
 2. Копирайте го на устройството и разрешете инсталиране от неизвестни източници.
 3. Отворете TVPlayerBG → Източници → Добави източник и въведете вашата M3U листа или акаунт.
 
@@ -35,7 +37,9 @@ TVPlayerBG е приложение за възпроизвеждане на IPTV
 
 M3U/M3U8 плейлисти, MAG Stalker и Xtream Codes • 4K, HEVC, HDR • жива картина в интерфейса • многоканален ТВ гид • архив (catch-up) • управление с дистанционно • изцяло български интерфейс.
 
-⬇️ APK (71 MB, Android 7.0+): https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
+⬇️ APK (71 MB, Android 7.0+):
+• Android TV: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.1.apk
+• Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
 💻 https://github.com/krass91/TVPlayerBG
 
 Приложението не съдържа канали — добавяте своя плейлист.
