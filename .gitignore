@@ -15,7 +15,7 @@ Thumbs.db
 # Local distributions: the repo ships only the current APK in the root
 dist/
 /TVPlayerBG-*.apk
-!/TVPlayerBG-1.5.2.apk
+!/TVPlayerBG-1.5.3.apk
 !/TVPlayerBG-1.5.1.apk
 
 # Test runtime artefacts

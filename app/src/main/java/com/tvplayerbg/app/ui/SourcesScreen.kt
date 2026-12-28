@@ -1,6 +1,8 @@
 package com.tvplayerbg.app.ui
 
 import android.content.Context
+import android.content.pm.PackageManager
+import android.content.res.Configuration
 import android.net.Uri
 import android.provider.OpenableColumns
 import androidx.activity.compose.BackHandler
@@ -31,10 +33,12 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
+import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Add
+import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.CheckCircle
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Delete
@@ -52,6 +56,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -60,7 +65,11 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusProperties
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.onFocusChanged
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.SolidColor
@@ -83,6 +92,7 @@ import com.tvplayerbg.app.AppTab
 import com.tvplayerbg.app.util.StorageAccess
 import com.tvplayerbg.app.model.Profile
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
@@ -478,6 +488,10 @@ fun AddSourceDialog(controller: AppController) {
     var fileError by remember { mutableStateOf<String?>(null) }
     // Built-in file browser (used when the device has no system document picker, e.g. Fire TV).
     var showLocalPicker by remember { mutableStateOf(false) }
+    // Local EPG file picker (XMLTV .xml / .xml.gz from device storage).
+    var showEpgPicker by remember { mutableStateOf(false) }
+    var epgPickedName by remember(editing?.id) { mutableStateOf<String?>(null) }
+    var epgError by remember { mutableStateOf<String?>(null) }
     var mac by remember(editing?.id) { mutableStateOf(editing?.mac.orEmpty()) }
     var username by remember(editing?.id) { mutableStateOf(editing?.username.orEmpty()) }
     var password by remember(editing?.id) { mutableStateOf(editing?.password.orEmpty()) }
@@ -505,6 +519,36 @@ fun AddSourceDialog(controller: AppController) {
                 fileError = null
                 formError = null
             }
+        }
+    }
+
+    // System document picker for a local EPG file (XMLTV) — falls back to the built-in browser.
+    val epgSystemPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        pickerScope.launch {
+            val picked = withContext(Dispatchers.IO) { StorageAccess.importEpgFile(context, uri, null, null) }
+            if (picked.first != null) {
+                epgUrl = picked.first!!
+                epgPickedName = "EPG файл от устройството"
+                epgError = null
+                formError = null
+            } else {
+                epgError = picked.second
+            }
+        }
+    }
+
+    fun openEpgPicker() {
+        if (busy) return
+        epgError = null
+        if (!StorageAccess.hasSystemPicker(context)) {
+            showEpgPicker = true
+            return
+        }
+        try {
+            epgSystemPicker.launch(arrayOf("*/*"))
+        } catch (_: Throwable) {
+            showEpgPicker = true
         }
     }
 
@@ -727,13 +771,14 @@ fun AddSourceDialog(controller: AppController) {
                             )
                         }
                         Spacer(Modifier.height(14.dp))
-                        ArcField(
-                            label = "EPG гид (URL, по избор)",
-                            value = epgUrl,
-                            onValueChange = { epgUrl = it },
-                            placeholder = "https://example.com/epg.xml или .xml.gz",
+                        EpgUrlField(
+                            epgUrl = epgUrl,
+                            onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            keyboardType = KeyboardType.Uri,
+                            placeholder = "https://example.com/epg.xml или .xml.gz",
+                            epgPickedName = epgPickedName,
+                            epgError = epgError,
+                            onPickEpgFile = { openEpgPicker() },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -763,13 +808,14 @@ fun AddSourceDialog(controller: AppController) {
                             color = Palette.TextTertiary
                         )
                         Spacer(Modifier.height(12.dp))
-                        ArcField(
-                            label = "EPG гид (URL, по избор)",
-                            value = epgUrl,
-                            onValueChange = { epgUrl = it },
-                            placeholder = "Оставете празно за EPG от портала или глобалния гид",
+                        EpgUrlField(
+                            epgUrl = epgUrl,
+                            onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            keyboardType = KeyboardType.Uri,
+                            placeholder = "Оставете празно за EPG от портала или глобалния гид",
+                            epgPickedName = epgPickedName,
+                            epgError = epgError,
+                            onPickEpgFile = { openEpgPicker() },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -805,13 +851,14 @@ fun AddSourceDialog(controller: AppController) {
                             )
                         }
                         Spacer(Modifier.height(14.dp))
-                        ArcField(
-                            label = "EPG гид (URL, по избор)",
-                            value = epgUrl,
-                            onValueChange = { epgUrl = it },
-                            placeholder = "Оставете празно за EPG от Xtream сървъра",
+                        EpgUrlField(
+                            epgUrl = epgUrl,
+                            onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            keyboardType = KeyboardType.Uri,
+                            placeholder = "Оставете празно за EPG от Xtream сървъра",
+                            epgPickedName = epgPickedName,
+                            epgError = epgError,
+                            onPickEpgFile = { openEpgPicker() },
                             modifier = Modifier.fillMaxWidth()
                         )
                     }
@@ -890,6 +937,29 @@ fun AddSourceDialog(controller: AppController) {
                 }
             )
         }
+        // Built-in file browser in EPG mode (local XMLTV .xml / .xml.gz file).
+        if (showEpgPicker) {
+            LocalFilePicker(
+                title = "Избери EPG файл",
+                kind = "epg",
+                onDismiss = { showEpgPicker = false },
+                onPicked = { _, _, _ -> },
+                onPickedFile = { file, pickedName ->
+                    pickerScope.launch {
+                        val picked = withContext(Dispatchers.IO) { StorageAccess.importEpgFile(context, null, file, pickedName) }
+                        if (picked.first != null) {
+                            epgUrl = picked.first!!
+                            epgPickedName = pickedName
+                            epgError = null
+                            formError = null
+                            showEpgPicker = false
+                        } else {
+                            epgError = picked.second
+                        }
+                    }
+                }
+            )
+        }
     }
 }
 
@@ -941,6 +1011,58 @@ private fun RowScope.SourceTypeTab(
     }
 }
 
+/** EPG guide field: URL (XMLTV) or a local .xml / .xml.gz file picked from the device. */
+@Composable
+private fun EpgUrlField(
+    epgUrl: String,
+    onEpgUrlChange: (String) -> Unit,
+    enabled: Boolean,
+    placeholder: String,
+    epgPickedName: String?,
+    epgError: String?,
+    onPickEpgFile: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Column(modifier) {
+        ArcField(
+            label = "EPG гид (URL или локален файл, по избор)",
+            value = epgUrl,
+            onValueChange = onEpgUrlChange,
+            placeholder = placeholder,
+            enabled = enabled,
+            keyboardType = KeyboardType.Uri,
+            modifier = Modifier.fillMaxWidth()
+        )
+        Spacer(Modifier.height(8.dp))
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            GhostPill(
+                "Избери EPG файл от устройството",
+                Icons.Rounded.CalendarMonth,
+                onPickEpgFile,
+                height = 40.dp,
+                tint = if (enabled) Palette.Cyan else Palette.TextTertiary
+            )
+            if (!epgPickedName.isNullOrBlank()) {
+                Text(
+                    epgPickedName,
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
+                    color = Palette.Green,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+            }
+        }
+        if (!epgError.isNullOrBlank()) {
+            Spacer(Modifier.height(6.dp))
+            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(7.dp)) {
+                Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Palette.Live, modifier = Modifier.size(16.dp))
+                Text(epgError, style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp), color = Color(0xFFFFB4BA))
+            }
+        }
+    }
+}
+
 @Composable
 fun ArcField(
     label: String,
@@ -953,81 +1075,150 @@ fun ArcField(
     singleLine: Boolean = true,
     minLines: Int = 1,
     keyboardType: KeyboardType = KeyboardType.Text,
-    imeAction: ImeAction = ImeAction.Next
+    imeAction: ImeAction = ImeAction.Next,
+    autoFocus: Boolean = false
 ) {
+    val context = LocalContext.current
+    val isTv = remember {
+        val uiMode = context.resources.configuration.uiMode and Configuration.UI_MODE_TYPE_MASK
+        uiMode == Configuration.UI_MODE_TYPE_TELEVISION || context.packageManager.hasSystemFeature(PackageManager.FEATURE_LEANBACK)
+    }
     var focused by remember { mutableStateOf(false) }
+    var editing by remember { mutableStateOf(false) }
+    var restoreGate by remember { mutableStateOf(false) }
     var reveal by remember { mutableStateOf(false) }
+    val inputFocus = remember { FocusRequester() }
+    val gateFocus = remember { FocusRequester() }
+    val focusManager = LocalFocusManager.current
     val shape = RoundedCornerShape(14.dp)
+    val active = focused || editing
+
+    // TV / Fire TV: after the on-screen keyboard is dismissed, put D-pad focus back on the field card.
+    LaunchedEffect(editing) {
+        if (isTv && !editing && restoreGate) {
+            restoreGate = false
+            delay(60)
+            runCatching { gateFocus.requestFocus() }
+        }
+    }
+    // Optional initial focus on the field card (when a dialog opens on TV).
+    LaunchedEffect(Unit) {
+        if (isTv && autoFocus && enabled) {
+            delay(260)
+            runCatching { gateFocus.requestFocus() }
+        }
+    }
+
     Column(modifier) {
         Text(
             label.uppercase(),
             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, fontSize = 10.sp),
-            color = if (focused) Palette.Cyan else Palette.TextSecondary
+            color = if (active) Palette.Cyan else Palette.TextSecondary
         )
         Spacer(Modifier.height(6.dp))
-        BasicTextField(
-            value = value,
-            onValueChange = onValueChange,
-            enabled = enabled,
-            singleLine = singleLine,
-            minLines = minLines,
-            textStyle = TextStyle(
-                fontFamily = DMSans,
-                fontWeight = FontWeight.Medium,
-                fontSize = 15.sp,
-                lineHeight = 20.sp,
-                color = if (enabled) Color.White else Palette.TextTertiary
-            ),
-            cursorBrush = SolidColor(Palette.Cyan),
-            visualTransformation = if (password && !reveal) PasswordVisualTransformation() else VisualTransformation.None,
-            keyboardOptions = KeyboardOptions(
-                keyboardType = if (password) KeyboardType.Password else keyboardType,
-                imeAction = imeAction
-            ),
-            modifier = Modifier.fillMaxWidth().onFocusChanged { focused = it.isFocused },
-            decorationBox = { innerTextField ->
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = if (singleLine) 50.dp else 96.dp)
-                        .clip(shape)
-                        .background(Color(0xFF0B0B10))
-                        .border(if (focused) 1.5.dp else 1.dp, if (focused) Color.White.copy(alpha = 0.8f) else Palette.Stroke, shape)
-                        .padding(horizontal = 14.dp, vertical = if (singleLine) 14.dp else 12.dp),
-                    verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
-                ) {
-                    Box(Modifier.weight(1f)) {
-                        if (value.isEmpty()) {
-                            Text(
-                                placeholder,
-                                style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
-                                color = Palette.TextTertiary,
-                                maxLines = if (singleLine) 1 else 3,
-                                overflow = TextOverflow.Ellipsis
-                            )
+        Box(Modifier.fillMaxWidth()) {
+            BasicTextField(
+                value = value,
+                onValueChange = onValueChange,
+                enabled = enabled,
+                singleLine = singleLine,
+                minLines = minLines,
+                textStyle = TextStyle(
+                    fontFamily = DMSans,
+                    fontWeight = FontWeight.Medium,
+                    fontSize = 15.sp,
+                    lineHeight = 20.sp,
+                    color = if (enabled) Color.White else Palette.TextTertiary
+                ),
+                cursorBrush = SolidColor(Palette.Cyan),
+                visualTransformation = if (password && !reveal) PasswordVisualTransformation() else VisualTransformation.None,
+                keyboardOptions = KeyboardOptions(
+                    keyboardType = if (password) KeyboardType.Password else keyboardType,
+                    imeAction = imeAction
+                ),
+                keyboardActions = KeyboardActions(
+                    onDone = { if (isTv) focusManager.clearFocus() },
+                    onGo = { if (isTv) focusManager.clearFocus() },
+                    onSend = { if (isTv) focusManager.clearFocus() },
+                    onSearch = { if (isTv) focusManager.clearFocus() }
+                ),
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .focusRequester(inputFocus)
+                    // On TV the text field itself cannot take D-pad focus (that is what popped the
+                    // keyboard on every focus move). It only becomes focusable while editing.
+                    .then(if (isTv) Modifier.focusProperties { canFocus = editing } else Modifier)
+                    .onFocusChanged { state ->
+                        if (isTv) {
+                            if (state.isFocused) {
+                                editing = true
+                                focused = false
+                            } else if (editing) {
+                                editing = false
+                                restoreGate = true
+                            }
+                        } else {
+                            focused = state.isFocused
                         }
-                        innerTextField()
-                    }
-                    if (password) {
-                        Spacer(Modifier.width(8.dp))
-                        Box(
-                            modifier = Modifier
-                                .size(28.dp)
-                                .clip(CircleShape)
-                                .focusClick { reveal = !reveal },
-                            contentAlignment = Alignment.Center
-                        ) {
-                            Icon(
-                                imageVector = if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                contentDescription = if (reveal) "Скрий паролата" else "Покажи паролата",
-                                tint = Palette.TextSecondary,
-                                modifier = Modifier.size(18.dp)
-                            )
+                    },
+                decorationBox = { innerTextField ->
+                    Row(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .heightIn(min = if (singleLine) 50.dp else 96.dp)
+                            .clip(shape)
+                            .background(Color(0xFF0B0B10))
+                            .border(if (active) 1.5.dp else 1.dp, if (active) Color.White.copy(alpha = 0.8f) else Palette.Stroke, shape)
+                            .padding(horizontal = 14.dp, vertical = if (singleLine) 14.dp else 12.dp),
+                        verticalAlignment = if (singleLine) Alignment.CenterVertically else Alignment.Top
+                    ) {
+                        Box(Modifier.weight(1f)) {
+                            if (value.isEmpty()) {
+                                Text(
+                                    placeholder,
+                                    style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 20.sp),
+                                    color = Palette.TextTertiary,
+                                    maxLines = if (singleLine) 1 else 3,
+                                    overflow = TextOverflow.Ellipsis
+                                )
+                            }
+                            innerTextField()
+                        }
+                        if (password) {
+                            Spacer(Modifier.width(8.dp))
+                            Box(
+                                modifier = Modifier
+                                    .size(28.dp)
+                                    .clip(CircleShape)
+                                    .focusClick { reveal = !reveal },
+                                contentAlignment = Alignment.Center
+                            ) {
+                                Icon(
+                                    imageVector = if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
+                                    contentDescription = if (reveal) "Скрий паролата" else "Покажи паролата",
+                                    tint = Palette.TextSecondary,
+                                    modifier = Modifier.size(18.dp)
+                                )
+                            }
                         }
                     }
                 }
+            )
+            if (isTv && !editing) {
+                // Focusable card above the field: D-pad moves onto it without opening the keyboard.
+                // Pressing OK (second press) starts editing and only then the soft keyboard appears.
+                Box(
+                    Modifier
+                        .matchParentSize()
+                        .focusRequester(gateFocus)
+                        .onFocusChanged { focused = it.isFocused }
+                        .focusClickable(enabled = enabled, onClick = {
+                            editing = true
+                            inputFocus.requestFocus()
+                        }, onFocusChange = { focused = it })
+                )
             }
-        )
+        }
     }
 }
 
@@ -1078,8 +1269,8 @@ private fun formatFileSize(bytes: Long): String {
 
 private fun validateSource(type: String, url: String, text: String, mac: String, user: String, pass: String, epgUrl: String = "", fileText: String = ""): String? {
     val epg = epgUrl.trim()
-    if (epg.isNotEmpty() && !Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(epg)) {
-        return "EPG URL трябва да започва с http:// или https:// (или го оставете празно)."
+    if (epg.isNotEmpty() && !Regex("^(https?|file)://", RegexOption.IGNORE_CASE).containsMatchIn(epg)) {
+        return "EPG адресът трябва да започва с http://, https:// или file:// (или го оставете празно)."
     }
     return when (type) {
         Profile.TYPE_M3U -> {

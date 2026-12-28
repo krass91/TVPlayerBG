@@ -65,20 +65,30 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import java.io.File
 
-private fun isPlaylistFile(name: String): Boolean {
+private fun isPickedFile(name: String, kind: String): Boolean {
     val lower = name.lowercase()
-    return lower.endsWith(".m3u") || lower.endsWith(".m3u8") || lower.endsWith(".txt")
+    return if (kind == "epg") {
+        lower.endsWith(".xml") || lower.endsWith(".xml.gz") || lower.endsWith(".gz") || lower.endsWith(".txt")
+    } else {
+        lower.endsWith(".m3u") || lower.endsWith(".m3u8") || lower.endsWith(".txt")
+    }
 }
 
 /**
  * Built-in file browser used when the device has no system document picker (Amazon Fire TV and
  * some Android TV boxes) or when the system picker fails to open. Requests storage access itself
  * and browses shared storage with plain java.io — no SAF needed.
+ *
+ * [kind] = "m3u" reads the picked file as a playlist and reports its text via [onPicked];
+ * [kind] = "epg" reports the chosen XMLTV file via [onPickedFile].
  */
 @Composable
 fun LocalFilePicker(
     onDismiss: () -> Unit,
-    onPicked: (text: String, name: String, size: Long) -> Unit
+    onPicked: (text: String, name: String, size: Long) -> Unit,
+    title: String = "Избери M3U файл",
+    kind: String = "m3u",
+    onPickedFile: ((file: File, name: String) -> Unit)? = null
 ) {
     val context = LocalContext.current
     var accessTick by remember { mutableIntStateOf(0) }
@@ -122,11 +132,11 @@ fun LocalFilePicker(
         }
     }
 
-    val entries = remember(dir, accessTick) {
+    val entries = remember(dir, accessTick, kind) {
         try {
             val list = dir.listFiles()?.toList().orEmpty()
             val dirs = list.filter { it.isDirectory && !it.name.startsWith(".") }.sortedBy { it.name.lowercase() }
-            val files = list.filter { it.isFile && !it.name.startsWith(".") && isPlaylistFile(it.name) }.sortedBy { it.name.lowercase() }
+            val files = list.filter { it.isFile && !it.name.startsWith(".") && isPickedFile(it.name, kind) }.sortedBy { it.name.lowercase() }
             dirs + files
         } catch (_: Throwable) {
             emptyList()
@@ -164,7 +174,7 @@ fun LocalFilePicker(
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "Избери M3U файл",
+                            title,
                             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold, fontSize = 20.sp),
                             color = Color.White
                         )
@@ -201,7 +211,8 @@ fun LocalFilePicker(
                     ) {
                         Icon(Icons.Rounded.SdStorage, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(22.dp))
                         Text(
-                            "За да изберете .m3u / .m3u8 файл от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. " +
+                            (if (kind == "epg") "За да изберете EPG файл (.xml / .xml.gz) от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. "
+                                else "За да изберете .m3u / .m3u8 файл от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. ") +
                                 "След разрешаването тук ще се покажат папките (напр. „Изтегляния“).",
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                             color = Palette.TextSecondary
@@ -279,7 +290,8 @@ fun LocalFilePicker(
                     Spacer(Modifier.height(10.dp))
                     if (entries.isEmpty()) {
                         Text(
-                            "Няма намерени .m3u / .m3u8 файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали листата.",
+                            if (kind == "epg") "Няма намерени .xml / .xml.gz файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали EPG файла."
+                            else "Няма намерени .m3u / .m3u8 файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали листата.",
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
                             color = Palette.TextSecondary,
                             modifier = Modifier.padding(vertical = 16.dp)
@@ -301,6 +313,8 @@ fun LocalFilePicker(
                                             } else {
                                                 error = "Папката не може да бъде отворена."
                                             }
+                                        } else if (kind == "epg" && onPickedFile != null) {
+                                            onPickedFile(f, f.name)
                                         } else {
                                             scope.launch {
                                                 val (text, err) = withContext(Dispatchers.IO) { StorageAccess.readLocalM3u(f) }

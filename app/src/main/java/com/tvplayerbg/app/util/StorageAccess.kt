@@ -95,6 +95,42 @@ object StorageAccess {
         return File("/")
     }
 
+    /**
+     * Copies a picked EPG file (XMLTV .xml / .xml.gz, from a content URI or a local File) into the
+     * app's private storage and returns a "file://" URL that EpgStore can load like a remote guide.
+     * Returns Pair(fileUrl, error).
+     */
+    fun importEpgFile(context: Context, source: Uri?, file: File?, displayName: String?): Pair<String?, String?> {
+        var out: File? = null
+        return try {
+            val dir = File(context.filesDir, "epg_local").apply { mkdirs() }
+            val rawName = displayName ?: file?.name ?: "guide.xml"
+            val safe = rawName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60).ifBlank { "guide.xml" }
+            val target = File(dir, "${System.currentTimeMillis()}_$safe")
+            val input = if (file != null) java.io.FileInputStream(file) else if (source != null) context.contentResolver.openInputStream(source) else null
+            if (input == null) return null to "EPG файлът не може да бъде прочетен."
+            input.use { ins -> target.outputStream().use { outs -> ins.copyTo(outs) } }
+            out = target
+            when {
+                target.length() < 16L -> {
+                    target.delete()
+                    null to "Файлът е празен или не е валиден EPG."
+                }
+                target.length() > 96L * 1024L * 1024L -> {
+                    target.delete()
+                    null to "Файлът е твърде голям (максимум 96 MB)."
+                }
+                else -> Uri.fromFile(target).toString() to null
+            }
+        } catch (_: Throwable) {
+            try {
+                out?.delete()
+            } catch (_: Throwable) {
+            }
+            null to "EPG файлът не може да бъде прочетен."
+        }
+    }
+
     /** Reads a local .m3u / .m3u8 file with plain java.io (used by the in-app file browser). */
     fun readLocalM3u(file: File): Pair<String?, String?> {
         return try {

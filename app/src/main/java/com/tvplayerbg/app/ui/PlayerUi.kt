@@ -31,7 +31,9 @@ import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.ErrorOutline
 import androidx.compose.material.icons.rounded.Favorite
 import androidx.compose.material.icons.rounded.FavoriteBorder
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.Fullscreen
+import androidx.compose.material.icons.rounded.Stop
 import androidx.compose.material.icons.rounded.FormatListBulleted
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material.icons.rounded.Forward10
@@ -396,6 +398,16 @@ private fun ArchivePill(onClick: () -> Unit) = OverlayPill("Архив", Icons.R
 @Composable
 private fun LivePill(onClick: () -> Unit) = OverlayPill("На живо", Icons.Rounded.LiveTv, onClick, Palette.Green)
 
+/** Fullscreen-only pill that starts / stops recording (DVR) of the current live channel. */
+@Composable
+private fun RecordPill(recording: Boolean, onClick: () -> Unit) =
+    OverlayPill(
+        if (recording) "Спри записа" else "Запис",
+        if (recording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
+        onClick,
+        Palette.Live
+    )
+
 private fun timeRange(p: Programme?): String {
     if (p == null) return ""
     return "${TimeUtil.clock(p.start)} – ${TimeUtil.clock(p.end)}"
@@ -420,12 +432,15 @@ fun HeroPlaybackOverlay(
     primaryControlRequester: FocusRequester? = null
 ) {
     val status = controller.status
-    // Archive / catch-up media player state (non-null while playing a server recording).
+    // Archive / catch-up or local DVR recording playback state (media bar with progress + seek).
     val archive = controller.archiveProgramme
+    val localRec = controller.localRecording
+    val media = archive != null || localRec != null
+    val recording = controller.isRecording
     var archivePos by remember { mutableStateOf(0L) }
     var archiveDur by remember { mutableStateOf(0L) }
-    LaunchedEffect(archive, status, controller.backend) {
-        if (archive != null) {
+    LaunchedEffect(archive, localRec, status, controller.backend) {
+        if (media) {
             while (true) {
                 archivePos = controller.archivePositionMs()
                 archiveDur = controller.archiveDurationMs()
@@ -468,13 +483,16 @@ fun HeroPlaybackOverlay(
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    if (archive != null) {
-                        Tag("АРХИВ", color = Palette.Amber)
+                    if (media) {
+                        Tag(if (archive != null) "АРХИВ" else "ЗАПИС", color = Palette.Amber)
                     } else {
                         LiveBadge(compact = true)
                         if (controller.previewChannel != null) {
                             Tag("ПРЕГЛЕД", color = Palette.Amber)
                         }
+                    }
+                    if (recording) {
+                        Tag("● ЗАПИС ${clockMs(controller.recordingElapsedSec * 1000L)}", color = Palette.Live)
                     }
                     if (!compact) {
                         Tag(
@@ -484,10 +502,10 @@ fun HeroPlaybackOverlay(
                     }
                 }
                 Text(
-                    text = if (archive != null) {
+                    text = if (media) {
                         listOfNotNull(
                             channel.group?.takeIf { it.isNotBlank() },
-                            "Запис от архива"
+                            if (archive != null) "Запис от архива" else "Запис от устройството"
                         ).joinToString("  •  ")
                     } else {
                         listOfNotNull(
@@ -511,13 +529,23 @@ fun HeroPlaybackOverlay(
                         size = 40.dp,
                         iconSize = 19.dp
                     )
-                    if (archive == null && controller.channelHasArchive(channel)) {
+                    if (!media && controller.channelHasArchive(channel)) {
                         CircleIconButton(
                             icon = Icons.Rounded.History,
                             contentDescription = "Архив",
                             onClick = { controller.openFullscreenArchive() },
                             size = 40.dp,
                             iconSize = 19.dp
+                        )
+                    }
+                    if (!media) {
+                        CircleIconButton(
+                            icon = if (recording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
+                            contentDescription = if (recording) "Спри записа" else "Запис",
+                            onClick = { controller.toggleRecording() },
+                            size = 40.dp,
+                            iconSize = 19.dp,
+                            tint = if (recording) Palette.Live else Color.White
                         )
                     }
                 }
@@ -619,10 +647,11 @@ fun HeroPlaybackOverlay(
                 // the block is hidden so the transport controls never squeeze text vertically.
                 if (!(compact && controller.isFullscreen && archive == null)) {
                     Column(modifier = Modifier.weight(1f).padding(end = if (compact) 8.dp else 16.dp)) {
-                        if (archive != null) {
+                        if (media) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    archive.title?.takeIf { it.isNotBlank() } ?: "Запис от архива",
+                                    if (archive != null) (archive.title?.takeIf { it.isNotBlank() } ?: "Запис от архива")
+                                    else (localRec?.nameWithoutExtension ?: "Запис от устройството"),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 13.sp else 17.sp),
                                     color = Color.White,
                                     maxLines = 1,
@@ -631,7 +660,8 @@ fun HeroPlaybackOverlay(
                                 )
                                 if (!compact) {
                                     Text(
-                                        "${timeRange(archive)}  •  ${channel.safeName()}",
+                                        if (archive != null) "${timeRange(archive)}  •  ${channel.safeName()}"
+                                        else "Запис от устройството  •  ${((localRec?.length() ?: 0L) / (1024L * 1024L)).coerceAtLeast(1L)} MB",
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                         color = Color.White.copy(alpha = 0.66f),
                                         maxLines = 1
@@ -664,7 +694,7 @@ fun HeroPlaybackOverlay(
                                 )
                                 if (!compact) {
                                     Text(
-                                        "Запис от архива  •  −10 / +10 сек",
+                                        if (archive != null) "Запис от архива  •  −10 / +10 сек" else "Запис от устройството  •  −10 / +10 сек",
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
                                         color = Palette.Amber,
                                         maxLines = 1
@@ -703,20 +733,21 @@ fun HeroPlaybackOverlay(
                 }
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp)) {
                     if (!compact) {
-                        if (controller.isFullscreen && archive == null) {
+                        if (controller.isFullscreen && !media) {
                             ChannelListPill(onClick = { controller.openFullscreenChannels() })
                             GuidePill(onClick = { controller.openFullscreenGuide() })
                             if (controller.channelHasArchive(channel)) {
                                 ArchivePill(onClick = { controller.openFullscreenArchive() })
                             }
+                            RecordPill(recording = recording, onClick = { controller.toggleRecording() })
                         }
-                        if (archive != null) {
+                        if (media) {
                             LivePill(onClick = { controller.returnToLive() })
                             HeroControlButton(Icons.Rounded.Replay10, "Назад 10 секунди", { controller.seekArchiveBy(-10_000L) })
                         } else {
                             HeroControlButton(Icons.Rounded.SkipPrevious, "Предишен канал", { controller.prevNextChannel(-1) })
                         }
-                    } else if (archive != null) {
+                    } else if (media) {
                         HeroControlButton(Icons.Rounded.Replay10, "Назад 10 секунди", { controller.seekArchiveBy(-10_000L) }, size = 46.dp)
                     }
                     HeroControlButton(
@@ -728,7 +759,7 @@ fun HeroPlaybackOverlay(
                         modifier = if (primaryControlRequester != null) Modifier.focusRequester(primaryControlRequester) else Modifier
                     )
                     if (!compact) {
-                        if (archive != null) {
+                        if (media) {
                             HeroControlButton(Icons.Rounded.Forward10, "Напред 10 секунди", { controller.seekArchiveBy(10_000L) })
                         } else {
                             HeroControlButton(Icons.Rounded.SkipNext, "Следващ канал", { controller.prevNextChannel(1) })
@@ -758,7 +789,7 @@ fun HeroPlaybackOverlay(
                                 color = Color.White
                             )
                         }
-                    } else if (archive != null) {
+                    } else if (media) {
                         HeroControlButton(Icons.Rounded.Forward10, "Напред 10 секунди", { controller.seekArchiveBy(10_000L) }, size = 46.dp)
                         HeroControlButton(Icons.Rounded.LiveTv, "На живо", { controller.returnToLive() }, size = 46.dp)
                     }

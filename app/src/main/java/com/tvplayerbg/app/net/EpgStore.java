@@ -105,7 +105,14 @@ public class EpgStore {
             boolean cached = false;
             File cache = cacheFile(source);
             try {
-                if (!force && cache.exists() && System.currentTimeMillis() - cache.lastModified() < FRESH_MS) {
+                if (source.startsWith("file://")) {
+                    // Local EPG file chosen from device storage: copy it into the EPG cache and parse
+                    // it directly (XMLTV .xml or gzip .xml.gz — parseFile detects gzip by magic bytes).
+                    File local = localFileOf(source);
+                    if (local == null || !local.exists()) throw new Exception("epg_file_missing");
+                    copyLocalToCache(local, cache);
+                    result = parseFile(cache);
+                } else if (!force && cache.exists() && System.currentTimeMillis() - cache.lastModified() < FRESH_MS) {
                     try {
                         result = parseFile(cache);
                         cached = true;
@@ -157,6 +164,46 @@ public class EpgStore {
                 }
             });
         });
+    }
+
+    private File localFileOf(String url) {
+        try {
+            String path = android.net.Uri.parse(url).getPath();
+            if (path == null) path = url.substring("file://".length());
+            return new File(path);
+        } catch (Exception e) {
+            return null;
+        }
+    }
+
+    private void copyLocalToCache(File src, File cache) throws Exception {
+        long total = 0;
+        File temp = new File(cache.getAbsolutePath() + ".tmp");
+        try (InputStream in = new FileInputStream(src); OutputStream out = new BufferedOutputStream(new FileOutputStream(temp), 65536)) {
+            byte[] buffer = new byte[65536];
+            int n;
+            while ((n = in.read(buffer)) > 0) {
+                total += n;
+                if (total > MAX_BYTES) throw new Exception("epg_too_large");
+                out.write(buffer, 0, n);
+            }
+        }
+        if (total < 16) {
+            temp.delete();
+            throw new Exception("epg_empty");
+        }
+        if (cache.exists() && !cache.delete()) {
+            // Overwritten below on most storage.
+        }
+        if (!temp.renameTo(cache)) {
+            try (InputStream in = new FileInputStream(temp); OutputStream out = new FileOutputStream(cache)) {
+                byte[] buffer = new byte[65536];
+                int n;
+                while ((n = in.read(buffer)) > 0) out.write(buffer, 0, n);
+            }
+            temp.delete();
+        }
+        cache.setLastModified(System.currentTimeMillis());
     }
 
     private EpgFeed parseFile(File file) throws Exception {

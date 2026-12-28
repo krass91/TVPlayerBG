@@ -1,6 +1,7 @@
 package com.tvplayerbg.app.ui
 
 import android.Manifest
+import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.animation.animateColorAsState
@@ -30,7 +31,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.CalendarMonth
 import androidx.compose.material.icons.rounded.ChevronRight
+import androidx.compose.material.icons.rounded.Delete
 import androidx.compose.material.icons.rounded.DeleteSweep
+import androidx.compose.material.icons.rounded.FiberManualRecord
 import androidx.compose.material.icons.rounded.FolderOpen
 import androidx.compose.material.icons.rounded.Save
 import androidx.compose.material.icons.rounded.History
@@ -54,6 +57,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -69,11 +73,16 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import com.tvplayerbg.app.AppController
 import com.tvplayerbg.app.model.Category
 import com.tvplayerbg.app.util.StorageAccess
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 private enum class SettingsSection(val label: String, val icon: ImageVector, val eyebrow: String, val description: String) {
     PLAYBACK("Възпроизвеждане", Icons.Rounded.PlayArrow, "ПЛЕЙЪР", "Буфер, картина и автоматично пускане"),
@@ -497,10 +506,76 @@ private fun FileAccessCard(controller: AppController) {
 }
 
 @Composable
+private fun RecordingsCard(controller: AppController) {
+    val files = controller.recordings()
+    GlassPanel(modifier = Modifier.fillMaxWidth(), shape = RoundedCornerShape(20.dp)) {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier
+                        .size(42.dp)
+                        .background(Palette.Live.copy(alpha = 0.12f), RoundedCornerShape(12.dp))
+                        .border(1.dp, Palette.Live.copy(alpha = 0.30f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.FiberManualRecord, contentDescription = null, tint = Palette.Live, modifier = Modifier.size(21.dp))
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text("Записи (DVR)", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(
+                        "Записани предавания на устройството. На цял екран натиснете „Запис“, за да запишете текущия канал, и „Спри записа“, за да го запазите.",
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                        color = Palette.TextSecondary
+                    )
+                }
+            }
+            if (files.isEmpty()) {
+                Spacer(Modifier.height(10.dp))
+                Text(
+                    "Още няма записи.",
+                    style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
+                    color = Palette.TextTertiary
+                )
+            } else {
+                Spacer(Modifier.height(10.dp))
+                files.take(8).forEach { file ->
+                    Row(
+                        modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(
+                                file.name,
+                                style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp),
+                                color = Color.White,
+                                maxLines = 1,
+                                overflow = androidx.compose.ui.text.style.TextOverflow.Ellipsis
+                            )
+                            Text(
+                                "${(file.length() / (1024L * 1024L)).coerceAtLeast(1L)} MB",
+                                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                                color = Palette.TextSecondary,
+                                maxLines = 1
+                            )
+                        }
+                        GhostPill("Пусни", Icons.Rounded.PlayArrow, { controller.playRecording(file) }, height = 36.dp)
+                        GhostPill("Изтрий", Icons.Rounded.Delete, { controller.deleteRecording(file) }, height = 36.dp, tint = Color(0xFFFF8A8A))
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun DataSettings(controller: AppController) {
     FileAccessCard(controller)
     Spacer(Modifier.height(14.dp))
     EpgGuideCard(controller)
+    Spacer(Modifier.height(14.dp))
+    RecordingsCard(controller)
     Spacer(Modifier.height(14.dp))
     SettingsCard {
         SettingRow(
@@ -544,11 +619,14 @@ private fun DataSettings(controller: AppController) {
 private fun EpgGuideCard(controller: AppController) {
     var url by remember(controller.defaultEpgState) { mutableStateOf(controller.defaultEpgState) }
     var fieldError by remember { mutableStateOf<String?>(null) }
+    val context = LocalContext.current
+    val scope = rememberCoroutineScope()
+    var showEpgFilePicker by remember { mutableStateOf(false) }
 
     fun saveEpg(reload: Boolean) {
         val clean = url.trim()
-        if (clean.isNotEmpty() && !Regex("^https?://", RegexOption.IGNORE_CASE).containsMatchIn(clean)) {
-            fieldError = "EPG URL трябва да започва с http:// или https://."
+        if (clean.isNotEmpty() && !Regex("^(https?|file)://", RegexOption.IGNORE_CASE).containsMatchIn(clean)) {
+            fieldError = "EPG адресът трябва да започва с http://, https:// или file:// (локален файл)."
             return
         }
         fieldError = null
@@ -557,6 +635,33 @@ private fun EpgGuideCard(controller: AppController) {
             controller.refreshEpg()
         } else if (clean.isEmpty()) {
             controller.showToast("EPG гайдът по подразбиране е изчистен")
+        }
+    }
+
+    val epgSystemPicker = rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri: Uri? ->
+        if (uri == null) return@rememberLauncherForActivityResult
+        scope.launch {
+            val picked = withContext(Dispatchers.IO) { StorageAccess.importEpgFile(context, uri, null, null) }
+            if (picked.first != null) {
+                url = picked.first!!
+                fieldError = null
+                saveEpg(reload = true)
+            } else {
+                fieldError = picked.second
+            }
+        }
+    }
+
+    fun openEpgFilePicker() {
+        fieldError = null
+        if (!StorageAccess.hasSystemPicker(context)) {
+            showEpgFilePicker = true
+            return
+        }
+        try {
+            epgSystemPicker.launch(arrayOf("*/*"))
+        } catch (_: Throwable) {
+            showEpgFilePicker = true
         }
     }
 
@@ -644,6 +749,35 @@ private fun EpgGuideCard(controller: AppController) {
                 }
                 GhostPill("Обнови гайда", Icons.Rounded.Refresh, { controller.refreshEpg() }, height = 44.dp)
             }
+            Spacer(Modifier.height(10.dp))
+            GhostPill("Избери EPG файл от устройството", Icons.Rounded.CalendarMonth, { openEpgFilePicker() }, height = 42.dp, tint = Palette.Cyan)
+        }
+    }
+    if (showEpgFilePicker) {
+        Dialog(
+            onDismissRequest = { showEpgFilePicker = false },
+            properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
+        ) {
+            LocalFilePicker(
+                title = "Избери EPG файл",
+                kind = "epg",
+                onDismiss = { showEpgFilePicker = false },
+                onPicked = { _, _, _ -> },
+                onPickedFile = { file, name ->
+                    scope.launch {
+                        val picked = withContext(Dispatchers.IO) { StorageAccess.importEpgFile(context, null, file, name) }
+                        if (picked.first != null) {
+                            url = picked.first!!
+                            fieldError = null
+                            showEpgFilePicker = false
+                            saveEpg(reload = true)
+                        } else {
+                            fieldError = picked.second
+                            showEpgFilePicker = false
+                        }
+                    }
+                }
+            )
         }
     }
 }

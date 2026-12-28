@@ -2,7 +2,7 @@
 
 ## Telegram пост (основен)
 
-📺 **TVPlayerBG 1.5.2 — IPTV плейър за Android TV, таблет и смартфон**
+📺 **TVPlayerBG 1.5.3 — IPTV плейър за Android TV, таблет и смартфон**
 
 TVPlayerBG е приложение за възпроизвеждане на IPTV, разработено изцяло на български език, с модерен тъмен интерфейс и оптимизация за управление с дистанционно.
 
@@ -18,7 +18,7 @@ TVPlayerBG е приложение за възпроизвеждане на IPTV
 **Инсталация:**
 1. Изтеглете APK файла според устройството:
    • Android TV: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.1.apk
-   • Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
+   • Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.3.apk
 2. Копирайте го на устройството и разрешете инсталиране от неизвестни източници.
 3. Отворете TVPlayerBG → Източници → Добави източник и въведете вашата M3U листа или акаунт.
 
@@ -33,13 +33,13 @@ TVPlayerBG е приложение за възпроизвеждане на IPTV
 
 ## Кратка версия (за групи/канали)
 
-📺 **TVPlayerBG 1.5.2 — IPTV плейър за Android TV и смартфон**
+📺 **TVPlayerBG 1.5.3 — IPTV плейър за Android TV и смартфон**
 
 M3U/M3U8 плейлисти, MAG Stalker и Xtream Codes • 4K, HEVC, HDR • жива картина в интерфейса • многоканален ТВ гид • архив (catch-up) • управление с дистанционно • изцяло български интерфейс.
 
 ⬇️ APK (71 MB, Android 7.0+):
 • Android TV: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.1.apk
-• Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.2.apk
+• Amazon Fire TV Stick: https://github.com/krass91/TVPlayerBG/raw/main/TVPlayerBG-1.5.3.apk
 💻 https://github.com/krass91/TVPlayerBG
 
 Приложението не съдържа канали — добавяте своя плейлист.

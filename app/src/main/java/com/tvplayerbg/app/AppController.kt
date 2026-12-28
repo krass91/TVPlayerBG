@@ -14,6 +14,7 @@ import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -38,6 +39,7 @@ import com.tvplayerbg.app.net.Net
 import com.tvplayerbg.app.net.StreamInfo
 import com.tvplayerbg.app.player.MpvCallbacks
 import com.tvplayerbg.app.player.MpvEngine
+import com.tvplayerbg.app.player.RecordingManager
 import com.tvplayerbg.app.player.TvRenderersFactory
 import com.tvplayerbg.app.repo.SourceRepository
 import com.tvplayerbg.app.store.Prefs
@@ -131,6 +133,28 @@ class AppController(context: Context) {
     var archiveProgramme by mutableStateOf<Programme?>(null)
     /** Channel the archive recording belongs to. */
     var archiveChannel by mutableStateOf<Channel?>(null)
+    /** Non-null while a local recording (DVR file) is played in the fullscreen player. */
+    var localRecording by mutableStateOf<File?>(null)
+
+    // DVR recording of the current live channel (saved on the device as .ts).
+    var isRecording by mutableStateOf(false)
+        private set
+    var recordingChannelName by mutableStateOf<String?>(null)
+        private set
+    var recordingElapsedSec by mutableIntStateOf(0)
+        private set
+    /** Bumped when a recording is saved or deleted so the recordings list refreshes. */
+    var recordingsVersion by mutableIntStateOf(0)
+        private set
+    private var recorder: RecordingManager? = null
+    private val recordingTicker = object : Runnable {
+        override fun run() {
+            if (released || !isRecording) return
+            recordingElapsedSec = ((System.currentTimeMillis() - recordingStartedAt) / 1000L).toInt().coerceAtLeast(0)
+            handler.postDelayed(this, 1000L)
+        }
+    }
+    private var recordingStartedAt = 0L
     /** Bumped on every remote-key interaction; the fullscreen player uses it to wake its controls. */
     var interactionTick by mutableIntStateOf(0)
         private set
@@ -674,7 +698,7 @@ class AppController(context: Context) {
                 showFullscreenChannels = false
                 showFullscreenGuide = false
                 showFullscreenArchive = false
-                if (archiveProgramme != null) returnToLive()
+                if (archiveProgramme != null || localRecording != null) returnToLive()
             }
         }
     }
@@ -684,8 +708,8 @@ class AppController(context: Context) {
         showFullscreenGuide = false
         showFullscreenArchive = false
         cancelChannelInput()
-        if (archiveProgramme != null) {
-            // Leaving the big screen from an archive recording returns to the live channel.
+        if (archiveProgramme != null || localRecording != null) {
+            // Leaving the big screen from an archive / local recording returns to the live channel.
             isFullscreen = false
             returnToLive()
             return
@@ -730,6 +754,7 @@ class AppController(context: Context) {
         showFullscreenArchive = false
         archiveProgramme = null
         archiveChannel = null
+        localRecording = null
         previewChannel = channel
         playRequestId++
         player.stop()
@@ -834,6 +859,7 @@ class AppController(context: Context) {
         showFullscreenArchive = false
         archiveProgramme = null
         archiveChannel = null
+        localRecording = null
         if (!keepFullscreen) {
             isFullscreen = false
             cancelChannelInput()
@@ -982,6 +1008,7 @@ class AppController(context: Context) {
         showFullscreenArchive = false
         archiveProgramme = null
         archiveChannel = null
+        localRecording = null
         cancelChannelInput()
         previewChannel = null
         currentStream = null
@@ -1094,6 +1121,7 @@ class AppController(context: Context) {
         playRequestId++
         resetVideoWatchdog()
         previewChannel = null
+        localRecording = null
         selectedChannel = channel
         playingChannel = channel
         archiveChannel = channel
@@ -1141,18 +1169,22 @@ class AppController(context: Context) {
         }
     }
 
-    /** Leaves the archive recording and returns to the live broadcast of the same channel. */
+    /** True while an archive recording or a local DVR recording is played in the player. */
+    fun isMediaPlayback(): Boolean = archiveProgramme != null || localRecording != null
+
+    /** Leaves the archive / local recording and returns to the live broadcast of the channel. */
     fun returnToLive() {
         val ch = archiveChannel ?: selectedChannel ?: return
         archiveProgramme = null
         archiveChannel = null
+        localRecording = null
         showFullscreenArchive = false
         playChannel(ch, forceRestart = true, keepFullscreen = isFullscreen)
     }
 
-    /** Jumps [deltaMs] forward/back inside the archive recording (negative = back in time). */
+    /** Jumps [deltaMs] forward/back inside the archive or local recording (negative = back in time). */
     fun seekArchiveBy(deltaMs: Long) {
-        if (archiveProgramme == null || backend != PlayerBackend.EXO) return
+        if (!isMediaPlayback() || backend != PlayerBackend.EXO) return
         val dur = player.duration
         var target = (player.currentPosition + deltaMs).coerceAtLeast(0L)
         if (dur > 0L) target = target.coerceAtMost(dur)
@@ -1161,14 +1193,131 @@ class AppController(context: Context) {
     }
 
     fun archivePositionMs(): Long {
-        if (archiveProgramme == null || backend != PlayerBackend.EXO) return 0L
+        if (!isMediaPlayback() || backend != PlayerBackend.EXO) return 0L
         return player.currentPosition.coerceAtLeast(0L)
     }
 
     fun archiveDurationMs(): Long {
-        if (archiveProgramme == null || backend != PlayerBackend.EXO) return 0L
+        if (!isMediaPlayback() || backend != PlayerBackend.EXO) return 0L
         val d = player.duration
         return if (d > 0L) d else 0L
+    }
+
+    // ------------------------------------------------------------- DVR: record the current broadcast
+
+    private fun ensureRecorder(): RecordingManager {
+        val existing = recorder
+        if (existing != null) return existing
+        val created = RecordingManager(appContext, Net.get(appContext).client(prefs.insecureTls()))
+        recorder = created
+        return created
+    }
+
+    /** Starts or stops recording of the current live channel. */
+    fun toggleRecording() {
+        if (isRecording) stopRecording() else startRecording()
+    }
+
+    fun startRecording() {
+        if (released || isRecording) return
+        val info = currentStream
+        if (info == null || info.url.isNullOrBlank()) {
+            showToast("Няма активен поток за запис.")
+            return
+        }
+        val name = playingChannel?.safeName() ?: selectedChannel?.safeName() ?: "channel"
+        val rec = ensureRecorder()
+        val started = rec.start(info.url, info.headers, name, object : RecordingManager.Listener {
+            override fun onRecordingStarted(file: File) {
+                isRecording = true
+                recordingStartedAt = System.currentTimeMillis()
+                recordingElapsedSec = 0
+                recordingChannelName = name
+                handler.removeCallbacks(recordingTicker)
+                handler.postDelayed(recordingTicker, 1000L)
+                showToast("Записът започна…")
+            }
+
+            override fun onRecordingStopped(file: File?, error: String?) {
+                isRecording = false
+                recordingElapsedSec = 0
+                recordingChannelName = null
+                handler.removeCallbacks(recordingTicker)
+                recordingsVersion++
+                if (file != null) {
+                    val mb = (file.length() / (1024L * 1024L)).coerceAtLeast(1L)
+                    showToast("Записът е запазен: ${file.name} ($mb MB)")
+                } else {
+                    showToast(error ?: "Записът не успя.")
+                }
+            }
+        })
+        if (!started) showToast("Записът не можа да стартира.")
+    }
+
+    fun stopRecording() {
+        if (!isRecording) return
+        recorder?.stop()
+    }
+
+    /** Local DVR recordings (newest first). Reads [recordingsVersion] so callers recompose. */
+    fun recordings(): List<File> {
+        recordingsVersion
+        return recorder?.recordings().orEmpty()
+    }
+
+    fun deleteRecording(file: File) {
+        runCatching { file.delete() }
+        recordingsVersion++
+        if (localRecording?.absolutePath == file.absolutePath) localRecording = null
+        showToast("Записът е изтрит")
+    }
+
+    /** Plays a locally recorded file (DVR .ts) in the fullscreen player. */
+    fun playRecording(file: File) {
+        if (released) return
+        if (!file.exists()) {
+            showToast("Файлът не е намерен.")
+            return
+        }
+        playRequestId++
+        resetVideoWatchdog()
+        previewChannel = null
+        archiveProgramme = null
+        archiveChannel = null
+        showFullscreenChannels = false
+        showFullscreenGuide = false
+        showFullscreenArchive = false
+        isFullscreen = true
+        cancelChannelInput()
+        player.stop()
+        player.clearMediaItems()
+        mpvEngine?.stop()
+        currentStream = null
+        alternatives.clear()
+        alternativeIndex = 0
+        backend = PlayerBackend.EXO
+        playerError = null
+        status = PlaybackStatus.RESOLVING
+        isBuffering = true
+        isPlaying = false
+        mpvTriedForCurrent = false
+        isMuted = false
+        player.volume = 1f
+        localRecording = file
+        try {
+            val item = MediaItem.Builder()
+                .setUri(android.net.Uri.fromFile(file))
+                .setMediaMetadata(androidx.media3.common.MediaMetadata.Builder().setTitle(file.nameWithoutExtension).build())
+                .build()
+            player.setMediaItem(item)
+            player.prepare()
+            player.playWhenReady = true
+        } catch (_: Throwable) {
+            status = PlaybackStatus.ERROR
+            isBuffering = false
+            playerError = "Записът не може да бъде пуснат."
+        }
     }
 
     fun handleChannelDigit(digit: Char) {
@@ -1551,6 +1700,8 @@ class AppController(context: Context) {
         val lower = value.lowercase(Locale.US)
         return when {
             lower == "no_profile" -> "Няма избран източник."
+            lower == "epg_file_missing" -> "EPG файлът не е намерен. Изберете го отново от устройството."
+            lower == "epg_empty" || lower == "epg_too_large" -> "EPG файлът е празен или твърде голям."
             lower == "no_channels" || lower == "empty_playlist" || lower == "no_playlist" ->
                 "Не са намерени канали в този източник."
             lower == "handshake_failed" || lower == "portal_error" || lower == "html_reply" ->
@@ -1605,6 +1756,10 @@ class AppController(context: Context) {
         cancelChannelInput()
         handler.removeCallbacksAndMessages(null)
         repo.removeListener(repoListener)
+        try {
+            recorder?.stop()
+        } catch (_: Throwable) {
+        }
         try {
             mpvEngine?.release()
         } catch (_: Throwable) {
