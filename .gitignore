@@ -16,6 +16,7 @@ Thumbs.db
 dist/
 /TVPlayerBG-*.apk
 !/TVPlayerBG-1.5.2.apk
+!/TVPlayerBG-1.5.1.apk
 
 # Test runtime artefacts
 tests/*.log
