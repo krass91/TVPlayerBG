@@ -20,6 +20,7 @@ import sys
 import urllib.parse
 from datetime import datetime, timedelta, timezone
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
+from xml.sax.saxutils import escape as xml_escape
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -68,6 +69,40 @@ PROGRAM_TITLES = {
     "Общи": ["Тестов сигнал", "Предаване на живо", "Развлекателна програма", "Денонощен ефир"],
 }
 
+# Optional English demo data for English screenshots / tests: TVPBG_MOCK_LANG=en
+EN_DEMO = os.environ.get("TVPBG_MOCK_LANG", "bg").lower().startswith("en")
+if EN_DEMO:
+    _EN_CHANNELS = {
+        "news24": ("News 24", "News"),
+        "bglive": ("BG Live", "News"),
+        "sportplus": ("Sport Plus", "Sport"),
+        "kinostar": ("Cinema Star", "Movies"),
+        "muzikatv": ("Music TV", "Music"),
+        "kids": ("Kids World", "Kids"),
+        "docs": ("Documentary", "Documentaries"),
+        "test4k": ("Test 4K", "General"),
+    }
+    for _ch in CHANNELS:
+        _ch["name"], _ch["group"] = _EN_CHANNELS[_ch["id"]]
+    GENRES = [
+        {"id": "1", "title": "News"},
+        {"id": "2", "title": "Sport"},
+        {"id": "3", "title": "Movies"},
+        {"id": "4", "title": "Music"},
+        {"id": "5", "title": "Kids"},
+        {"id": "6", "title": "Documentaries"},
+        {"id": "7", "title": "General"},
+    ]
+    PROGRAM_TITLES = {
+        "News": ["News at 12", "The Day in Brief", "World Today", "Evening News Roundup"],
+        "Sport": ["Sports Today", "Football: The Derby", "Basketball Live", "Sports Week"],
+        "Movies": ["Evening Movie", "Cinema Classics", "Premiere of the Week", "Late-Night Movie Marathon"],
+        "Music": ["Hit Mix", "Bulgarian Beats", "Music Top 20", "Night Mix"],
+        "Kids": ["Cartoons for Kids", "Fairy-Tale World", "Games & Learning", "Kids Cinema"],
+        "Documentaries": ["Planet Earth", "Stories from the Past", "Science & Technology", "Wild Nature"],
+        "General": ["Test Signal", "Live Broadcast", "Entertainment Show", "24/7 Broadcast"],
+    }
+
 
 def logo_bytes(ch: dict) -> bytes:
     w, h = 480, 270
@@ -115,10 +150,13 @@ def epg_xml() -> bytes:
             start = t + timedelta(minutes=60 * i)
             stop = start + timedelta(minutes=60)
             title = titles[i % len(titles)]
-            desc = f"{title} по {ch['name']}. Програма от тестовия EPG гид на TVPlayerBG."
+            if EN_DEMO:
+                desc = f"{title} on {ch['name']}. Schedule from the TVPlayerBG demo EPG."
+            else:
+                desc = f"{title} по {ch['name']}. Програма от тестовия EPG гид на TVPlayerBG."
             out.append(
                 f'<programme start="{start.strftime("%Y%m%d%H%M%S")} +0000" stop="{stop.strftime("%Y%m%d%H%M%S")} +0000" channel="{ch["id"]}.bg">'
-                f'<title lang="bg">{title}</title><desc lang="bg">{desc}</desc></programme>'
+                f'<title lang="bg">{xml_escape(title)}</title><desc lang="bg">{xml_escape(desc)}</desc></programme>'
             )
     out.append("</tv>")
     return "\n".join(out).encode("utf-8")
@@ -142,7 +180,7 @@ def epg_entries(stream_id: str, limit: int = 8) -> list[dict]:
             "start": start.strftime("%Y-%m-%d %H:%M:%S"),
             "end": stop.strftime("%Y-%m-%d %H:%M:%S"),
             "stop": stop.strftime("%Y-%m-%d %H:%M:%S"),
-            "description": base64.b64encode(f"{title} — тестово EPG описание.".encode()).decode(),
+            "description": base64.b64encode((f"{title} — demo EPG description." if EN_DEMO else f"{title} — тестово EPG описание.").encode()).decode(),
             "channel_id": ch["id"] if ch else "test",
             "start_timestamp": str(int(start.timestamp())),
             "stop_timestamp": str(int(stop.timestamp())),

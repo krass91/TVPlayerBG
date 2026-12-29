@@ -32,13 +32,13 @@
 
 Натиснете **Go** → изчакайте изтеглянето → **Install** (при първо инсталиране разрешете „Инсталиране от неизвестни източници“). За кода: след изтегляне на ZIP файла го отворете с файлов мениджър (или го копирайте на компютър и го разархивирайте).
 
-> 🔐 SHA-256 на `TVPlayerBG-1.6.0.apk`: `2D66FBF8EF8959048F0CE53A197DB1FD9CCA725F0634A8F7A740926B07E98BF7`
+> 🔐 SHA-256 на `TVPlayerBG-1.6.0.apk`: `D5D77C399EAD86C8C3496E38CB5EE186E5678AAFC94B87A5AA7955DE4F4D97D5`
 
 ---
 
 ## 🆕 Новини във версия 1.6.0
 
-- 🌍 **Избор на език: Български / English.** В **Настройки → Интерфейс** има карта **„Език“** с два бутона — **Български** и **English**. Промяната се прилага **веднага**, без рестартиране, и се запазва за следващото стартиране. Целият интерфейс — начален екран, канали, ТВ гид, архив, източници, настройки, съобщения за грешки и зареждане — е преведен на английски.
+- 🌍 **Избор на език: Български / English.** В **Настройки → Интерфейс** има карта **„Език“** с два бутона — **Български** и **English**. Промяната се прилага **веднага**, без рестартиране, и се запазва за следващото стартиране. Целият интерфейс — начален екран, канали, ТВ гид, архив, източници, настройки, съобщения за грешки и зареждане — е преведен на английски. При чисто нова инсталация на устройство с език, различен от български, приложението стартира автоматично на английски.
 - 📱 **Един APK за всички устройства.** Версия 1.6.0 обединява стабилната Android TV версия (1.5.1) и поправките за Amazon Fire TV Stick (1.5.2 / 1.5.3):
   - вграден файлов браузър, когато устройството няма системен избор на файлове (Fire TV и TV кутии без файлов мениджър);
   - разрешения и достъп до файлове („Достъп до файлове“ в Настройки → Данни);
@@ -61,6 +61,26 @@
 | ![Архив](screenshots/promo_05_archive.png) | ![ТВ гид — избран канал](screenshots/05_tv_guide_current_channel.png) |
 
 Чисти снимки (без надписи): [Начало](screenshots/01_home.png) · [Канали](screenshots/02_channels.png) · [4K цял екран](screenshots/03_fullscreen_4k.png) · [ТВ гид](screenshots/04_tv_guide.png) · [Архив — списък](screenshots/06_archive_list.png) · [Архив — плейър](screenshots/07_archive_player.png)
+
+### 🇬🇧 Снимки на английския интерфейс
+
+Цялата папка: [screenshots/en/](screenshots/en/) — чисти снимки и рекламни карти (English promo cards).
+
+| Home (EN) | Channels 4K (EN) |
+|---|---|
+| ![Home EN](screenshots/en/01_home.png) | ![Channels EN](screenshots/en/02_channels.png) |
+| **4K fullscreen (EN)** | **TV guide (EN)** |
+| ![Fullscreen EN](screenshots/en/03_fullscreen_4k.png) | ![TV guide EN](screenshots/en/04_tv_guide.png) |
+| **Archive player (EN)** | **Language: Български / English** |
+| ![Archive EN](screenshots/en/07_archive_player.png) | ![Language EN](screenshots/en/08_language.png) |
+
+---
+
+## 🌍 За чуждия пазар
+
+- **English UI** — цялият интерфейс е преведен на английски (410+ низа, дати, съобщения за грешки). При **чисто нова инсталация** на устройство с език различен от български приложението стартира автоматично на **английски**; при съществуваща инсталация остава български, докато не изберете English от **Настройки → Интерфейс → Език**.
+- **English promo kit** — рекламни карти с английски надписи: [screenshots/en/promo_00_cover.png](screenshots/en/promo_00_cover.png), [promo_01_home.png](screenshots/en/promo_01_home.png), [promo_02_channels.png](screenshots/en/promo_02_channels.png), [promo_03_fullscreen_4k.png](screenshots/en/promo_03_fullscreen_4k.png), [promo_04_tv_guide.png](screenshots/en/promo_04_tv_guide.png), [promo_05_archive.png](screenshots/en/promo_05_archive.png), [promo_06_language.png](screenshots/en/promo_06_language.png).
+- **English promo text** — готови текстове за Telegram и групи: [docs/PROMO_TEXT.md](docs/PROMO_TEXT.md).
 
 ---
 
@@ -236,11 +256,11 @@ Install **Downloader** (by AFTVnews) from the Amazon Appstore / Google Play, ope
 
 Press **Go** → wait for the download → **Install** (allow “Install from unknown sources” on first use). For the code, open the downloaded ZIP with a file manager, or copy it to a computer and unzip it.
 
-> 🔐 SHA-256 of `TVPlayerBG-1.6.0.apk`: `2D66FBF8EF8959048F0CE53A197DB1FD9CCA725F0634A8F7A740926B07E98BF7`
+> 🔐 SHA-256 of `TVPlayerBG-1.6.0.apk`: `D5D77C399EAD86C8C3496E38CB5EE186E5678AAFC94B87A5AA7955DE4F4D97D5`
 
 ## 🆕 What's new in 1.6.0
 
-- 🌍 **Language selector: Български / English.** **Settings → Interface** has a new **Language** card with two buttons — **Български** and **English**. The change applies **instantly**, without restarting, and is remembered on the next launch. The whole interface is translated — home, channels, TV guide, archive, sources, settings, error messages and loading states.
+- 🌍 **Language selector: Български / English.** **Settings → Interface** has a new **Language** card with two buttons — **Български** and **English**. The change applies **instantly**, without restarting, and is remembered on the next launch. The whole interface is translated — home, channels, TV guide, archive, sources, settings, error messages and loading states. On a fresh install on a device whose language is not Bulgarian, the app starts in English automatically; existing installations keep Bulgarian until English is selected.
 - 📱 **One APK for every device.** Version 1.6.0 combines the stable Android TV build (1.5.1) with the Amazon Fire TV Stick fixes (1.5.2 / 1.5.3):
   - built-in file browser when the device has no system file picker (Fire TV and TV boxes without a file manager);
   - storage permissions and a “File access” card in Settings → Data;
@@ -262,6 +282,20 @@ Press **Go** → wait for the download → **Install** (allow “Install from un
 - 🎮 **Remote and Android TV:** D-pad navigation, **CH+/CH−**, **0–9** channel numbers, **MENU** — channel list, **GUIDE** — TV guide, **Back** — back; fullscreen controls **auto-hide after 15 seconds** of inactivity, and any key brings them back.
 - ❤️ **Favourites, history, search**, category chips, continue watching, mini player, **built-in file browser** for local M3U and EPG files.
 - 🎨 **Modern dark interface:** side navigation, hero layout, glass cards and a glowing **tvplayerbg** logo.
+
+## 📸 Screenshots (English interface)
+
+Full folder: [screenshots/en/](screenshots/en/) — clean screenshots and promo cards.
+
+| Home | Channels — 4K |
+|---|---|
+| ![Home](screenshots/en/01_home.png) | ![Channels](screenshots/en/02_channels.png) |
+| **4K fullscreen** | **TV guide** |
+| ![4K fullscreen](screenshots/en/03_fullscreen_4k.png) | ![TV guide](screenshots/en/04_tv_guide.png) |
+| **Catch-up archive list** | **Archive player** |
+| ![Archive list](screenshots/en/06_archive_list.png) | ![Archive player](screenshots/en/07_archive_player.png) |
+| **Settings → Language** | **Promo cover** |
+| ![Language](screenshots/en/08_language.png) | ![Cover](screenshots/en/promo_00_cover.png) |
 
 ## 📃 How it works with your playlist (M3U / M3U8)
 

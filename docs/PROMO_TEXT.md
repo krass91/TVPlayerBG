@@ -2,6 +2,8 @@
 
 > Версия 1.6.0 · APK за Android TV, Amazon Fire TV Stick, таблет и телефон · интерфейс на **български и английски**.
 > Version 1.6.0 · APK for Android TV, Amazon Fire TV Stick, tablet and phone · **Bulgarian and English** interface.
+>
+> 🇬🇧 Снимки на английски интерфейс (чисти и рекламни карти): [`screenshots/en/`](../screenshots/en/) · English screenshots & promo cards: [`screenshots/en/`](../screenshots/en/)
 
 ---
 

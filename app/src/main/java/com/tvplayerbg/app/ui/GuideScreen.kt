@@ -63,6 +63,7 @@ import com.tvplayerbg.app.AppController
 import com.tvplayerbg.app.AppTab
 import com.tvplayerbg.app.model.Channel
 import com.tvplayerbg.app.model.Programme
+import com.tvplayerbg.app.util.AppText
 import com.tvplayerbg.app.util.TimeUtil
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -793,7 +794,7 @@ private fun GuideProgrammeRow(
 
 fun dayTitle(dayStart: Long, todayStart: Long): String {
     val diff = Math.round((dayStart - todayStart) / 86_400_000.0)
-    val locale = Locale("bg", "BG")
+    val locale = if (AppText.english) Locale.US else Locale("bg", "BG")
     val prefix = when (diff) {
         0L -> tr("Днес")
         -1L -> tr("Вчера")

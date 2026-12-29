@@ -14,7 +14,24 @@ object AppText {
         private set
 
     fun applyFrom(context: Context) {
-        english = LocaleHelper.EN == LocaleHelper.saved(context)
+        val prefs = context.getSharedPreferences("tvplayerbg", Context.MODE_PRIVATE)
+        val saved = prefs.getString("language", LocaleHelper.SYSTEM)
+        english = when (saved) {
+            LocaleHelper.EN -> true
+            LocaleHelper.BG -> false
+            else -> {
+                // First launch of a brand-new install: follow the device language so users
+                // outside Bulgaria get English straight away. Updates keep Bulgarian by default.
+                if (prefs.all.isEmpty()) {
+                    val deviceLang = context.resources.configuration.locales[0].language
+                    val useEnglish = deviceLang != "bg"
+                    LocaleHelper.save(context, if (useEnglish) LocaleHelper.EN else LocaleHelper.BG)
+                    useEnglish
+                } else {
+                    false
+                }
+            }
+        }
     }
 
     fun setEnglish(context: Context, value: Boolean) {

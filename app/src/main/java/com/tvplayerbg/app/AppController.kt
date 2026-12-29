@@ -48,14 +48,17 @@ import com.tvplayerbg.app.store.Prefs
 import java.io.File
 import java.util.Locale
 
-enum class AppTab(val label: String, val icon: ImageVector) {
-    HOME(tr("Начало"), Icons.Rounded.Home),
-    CHANNELS(tr("Канали"), Icons.Rounded.LiveTv),
-    GUIDE(tr("ТВ гид"), Icons.Rounded.CalendarMonth),
-    FAVORITES(tr("Любими"), Icons.Rounded.Favorite),
-    SEARCH(tr("Търсене"), Icons.Rounded.Search),
-    SOURCES(tr("Източници"), Icons.Rounded.Dns),
-    SETTINGS(tr("Настройки"), Icons.Rounded.Settings);
+enum class AppTab(private val labelBg: String, val icon: ImageVector) {
+    HOME("Начало", Icons.Rounded.Home),
+    CHANNELS("Канали", Icons.Rounded.LiveTv),
+    GUIDE("ТВ гид", Icons.Rounded.CalendarMonth),
+    FAVORITES("Любими", Icons.Rounded.Favorite),
+    SEARCH("Търсене", Icons.Rounded.Search),
+    SOURCES("Източници", Icons.Rounded.Dns),
+    SETTINGS("Настройки", Icons.Rounded.Settings);
+
+    /** Read at composition time so the tab label follows live language changes. */
+    val label: String get() = tr(labelBg)
 
     companion object {
         val bottomBarItems = listOf(HOME, CHANNELS, GUIDE, FAVORITES, SOURCES, SETTINGS)

@@ -66,6 +66,7 @@ import com.tvplayerbg.app.PlaybackStatus
 import com.tvplayerbg.app.model.Category
 import com.tvplayerbg.app.model.Channel
 import com.tvplayerbg.app.model.Programme
+import com.tvplayerbg.app.util.AppText
 import com.tvplayerbg.app.util.TimeUtil
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -828,8 +829,8 @@ private fun ArchiveProgrammeRow(
     var focused by remember { mutableStateOf(false) }
     val shape = RoundedCornerShape(14.dp)
     val focusModifier = if (requester != null) Modifier.focusRequester(requester) else Modifier
-    val dayText = remember(programme.start) {
-        SimpleDateFormat("EEE, d MMM", Locale("bg", "BG")).format(Date(programme.start))
+    val dayText = remember(programme.start, AppText.english) {
+        SimpleDateFormat("EEE, d MMM", if (AppText.english) Locale.US else Locale("bg", "BG")).format(Date(programme.start))
     }
     Row(
         modifier = Modifier

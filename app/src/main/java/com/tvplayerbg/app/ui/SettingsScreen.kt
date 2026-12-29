@@ -87,11 +87,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
-private enum class SettingsSection(val label: String, val icon: ImageVector, val eyebrow: String, val description: String) {
-    PLAYBACK(tr("Възпроизвеждане"), Icons.Rounded.PlayArrow, tr("ПЛЕЙЪР"), tr("Буфер, картина и автоматично пускане")),
-    INTERFACE(tr("Интерфейс"), Icons.Rounded.Palette, tr("ИЗГЛЕД"), tr("Номера, език и визуален стил")),
-    DATA(tr("Данни"), Icons.Rounded.Storage, tr("СЪХРАНЕНИЕ"), tr("История, кеш и локални данни")),
-    ABOUT(tr("Относно"), Icons.Rounded.Info, "TVPLAYERBG", tr("Версия, характеристики и информация"))
+private enum class SettingsSection(val icon: ImageVector, private val labelBg: String, private val eyebrowBg: String, private val descriptionBg: String) {
+    PLAYBACK(Icons.Rounded.PlayArrow, "Възпроизвеждане", "ПЛЕЙЪР", "Буфер, картина и автоматично пускане"),
+    INTERFACE(Icons.Rounded.Palette, "Интерфейс", "ИЗГЛЕД", "Номера, език и визуален стил"),
+    DATA(Icons.Rounded.Storage, "Данни", "СЪХРАНЕНИЕ", "История, кеш и локални данни"),
+    ABOUT(Icons.Rounded.Info, "Относно", "TVPLAYERBG", "Версия, характеристики и информация");
+
+    /** Read at composition time so the labels follow live language changes. */
+    val label: String get() = tr(labelBg)
+    val eyebrow: String get() = tr(eyebrowBg)
+    val description: String get() = tr(descriptionBg)
 }
 
 @Composable
