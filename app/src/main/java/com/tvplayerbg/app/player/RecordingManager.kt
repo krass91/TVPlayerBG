@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.player
 
+import com.tvplayerbg.app.util.tr
 import android.content.Context
 import android.os.Environment
 import android.os.Handler
@@ -74,7 +75,7 @@ class RecordingManager(
             true
         } catch (_: Throwable) {
             isRecording = false
-            listener?.onRecordingStopped(null, "Записът не можа да стартира.")
+            listener?.onRecordingStopped(null, tr("Записът не можа да стартира."))
             false
         }
     }
@@ -226,10 +227,10 @@ class RecordingManager(
             activeCall = null
             val file = outputFile
             val err: String? = when {
-                file == null -> "Записът не можа да стартира."
+                file == null -> tr("Записът не можа да стартира.")
                 file.length() < 1024L -> {
                     file.delete()
-                    error ?: "Записът е празен (няма данни от потока)."
+                    error ?: tr("Записът е празен (няма данни от потока).")
                 }
                 else -> error
             }

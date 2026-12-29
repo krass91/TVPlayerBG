@@ -17,6 +17,7 @@ dist/
 /TVPlayerBG-*.apk
 !/TVPlayerBG-1.5.3.apk
 !/TVPlayerBG-1.5.1.apk
+!/TVPlayerBG-1.6.0.apk
 
 # Test runtime artefacts
 tests/*.log

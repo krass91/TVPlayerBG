@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.util
 
+import com.tvplayerbg.app.util.tr
 import android.Manifest
 import android.content.Context
 import android.content.Intent
@@ -108,17 +109,17 @@ object StorageAccess {
             val safe = rawName.replace(Regex("[^A-Za-z0-9._-]"), "_").take(60).ifBlank { "guide.xml" }
             val target = File(dir, "${System.currentTimeMillis()}_$safe")
             val input = if (file != null) java.io.FileInputStream(file) else if (source != null) context.contentResolver.openInputStream(source) else null
-            if (input == null) return null to "EPG файлът не може да бъде прочетен."
+            if (input == null) return null to tr("EPG файлът не може да бъде прочетен.")
             input.use { ins -> target.outputStream().use { outs -> ins.copyTo(outs) } }
             out = target
             when {
                 target.length() < 16L -> {
                     target.delete()
-                    null to "Файлът е празен или не е валиден EPG."
+                    null to tr("Файлът е празен или не е валиден EPG.")
                 }
                 target.length() > 96L * 1024L * 1024L -> {
                     target.delete()
-                    null to "Файлът е твърде голям (максимум 96 MB)."
+                    null to tr("Файлът е твърде голям (максимум 96 MB).")
                 }
                 else -> Uri.fromFile(target).toString() to null
             }
@@ -127,7 +128,7 @@ object StorageAccess {
                 out?.delete()
             } catch (_: Throwable) {
             }
-            null to "EPG файлът не може да бъде прочетен."
+            null to tr("EPG файлът не може да бъде прочетен.")
         }
     }
 
@@ -135,19 +136,19 @@ object StorageAccess {
     fun readLocalM3u(file: File): Pair<String?, String?> {
         return try {
             val maxBytes = 32L * 1024L * 1024L
-            if (!file.exists() || !file.canRead()) return null to "Файлът не може да бъде прочетен (няма достъп)."
-            if (file.length() > maxBytes) return null to "Файлът е твърде голям (максимум 32 MB)."
+            if (!file.exists() || !file.canRead()) return null to tr("Файлът не може да бъде прочетен (няма достъп).")
+            if (file.length() > maxBytes) return null to tr("Файлът е твърде голям (максимум 32 MB).")
             val bytes = file.readBytes()
             var text = String(bytes, Charsets.UTF_8)
             if (text.startsWith("\uFEFF")) text = text.substring(1)
             if (!text.trimStart().startsWith("#EXTM3U") && !text.contains("#EXTINF")) {
-                return null to "Файлът не изглежда да е M3U плейлист (липсва #EXTM3U или #EXTINF)."
+                return null to tr("Файлът не изглежда да е M3U плейлист (липсва #EXTM3U или #EXTINF).")
             }
             text to null
         } catch (_: OutOfMemoryError) {
-            null to "Файлът е твърде голям за това устройство."
+            null to tr("Файлът е твърде голям за това устройство.")
         } catch (_: Throwable) {
-            null to "Файлът не можа да бъде прочетен. Опитайте с друг файл."
+            null to tr("Файлът не можа да бъде прочетен. Опитайте с друг файл.")
         }
     }
 }

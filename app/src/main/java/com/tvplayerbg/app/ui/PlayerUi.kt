@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import android.content.Context
 import android.view.LayoutInflater
 import android.view.SurfaceHolder
@@ -384,25 +386,25 @@ private fun OverlayPill(text: String, icon: ImageVector, onClick: () -> Unit, ac
 
 /** Fullscreen-only pill that opens the channel list without leaving the player. */
 @Composable
-private fun ChannelListPill(onClick: () -> Unit) = OverlayPill("Канали", Icons.Rounded.FormatListBulleted, onClick)
+private fun ChannelListPill(onClick: () -> Unit) = OverlayPill(tr("Канали"), Icons.Rounded.FormatListBulleted, onClick)
 
 /** Fullscreen-only pill that opens the TV guide (what is on across all channels). */
 @Composable
-private fun GuidePill(onClick: () -> Unit) = OverlayPill("ТВ гид", Icons.Rounded.CalendarMonth, onClick)
+private fun GuidePill(onClick: () -> Unit) = OverlayPill(tr("ТВ гид"), Icons.Rounded.CalendarMonth, onClick)
 
 /** Fullscreen-only pill that opens the server archive (catch-up recordings) of the channel. */
 @Composable
-private fun ArchivePill(onClick: () -> Unit) = OverlayPill("Архив", Icons.Rounded.History, onClick, Palette.Amber)
+private fun ArchivePill(onClick: () -> Unit) = OverlayPill(tr("Архив"), Icons.Rounded.History, onClick, Palette.Amber)
 
 /** Fullscreen-only pill shown while playing a recording: back to the live broadcast. */
 @Composable
-private fun LivePill(onClick: () -> Unit) = OverlayPill("На живо", Icons.Rounded.LiveTv, onClick, Palette.Green)
+private fun LivePill(onClick: () -> Unit) = OverlayPill(tr("На живо"), Icons.Rounded.LiveTv, onClick, Palette.Green)
 
 /** Fullscreen-only pill that starts / stops recording (DVR) of the current live channel. */
 @Composable
 private fun RecordPill(recording: Boolean, onClick: () -> Unit) =
     OverlayPill(
-        if (recording) "Спри записа" else "Запис",
+        if (recording) tr("Спри записа") else tr("Запис"),
         if (recording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
         onClick,
         Palette.Live
@@ -484,15 +486,15 @@ fun HeroPlaybackOverlay(
                         modifier = Modifier.weight(1f, fill = false)
                     )
                     if (media) {
-                        Tag(if (archive != null) "АРХИВ" else "ЗАПИС", color = Palette.Amber)
+                        Tag(if (archive != null) tr("АРХИВ") else tr("ЗАПИС"), color = Palette.Amber)
                     } else {
                         LiveBadge(compact = true)
                         if (controller.previewChannel != null) {
-                            Tag("ПРЕГЛЕД", color = Palette.Amber)
+                            Tag(tr("ПРЕГЛЕД"), color = Palette.Amber)
                         }
                     }
                     if (recording) {
-                        Tag("● ЗАПИС ${clockMs(controller.recordingElapsedSec * 1000L)}", color = Palette.Live)
+                        Tag(trf("● ЗАПИС {0}", clockMs(controller.recordingElapsedSec * 1000L)), color = Palette.Live)
                     }
                     if (!compact) {
                         Tag(
@@ -505,13 +507,13 @@ fun HeroPlaybackOverlay(
                     text = if (media) {
                         listOfNotNull(
                             channel.group?.takeIf { it.isNotBlank() },
-                            if (archive != null) "Запис от архива" else "Запис от устройството"
+                            if (archive != null) tr("Запис от архива") else tr("Запис от устройството")
                         ).joinToString("  •  ")
                     } else {
                         listOfNotNull(
                             channel.group?.takeIf { it.isNotBlank() },
                             controller.nowProgramme?.title?.takeIf { it.isNotBlank() }
-                        ).joinToString("  •  ").ifBlank { "IPTV на живо" }
+                        ).joinToString("  •  ").ifBlank { tr("IPTV на живо") }
                     },
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                     color = Color.White.copy(alpha = 0.74f),
@@ -524,7 +526,7 @@ fun HeroPlaybackOverlay(
                 if (compact && controller.isFullscreen) {
                     CircleIconButton(
                         icon = Icons.Rounded.CalendarMonth,
-                        contentDescription = "ТВ гид",
+                        contentDescription = tr("ТВ гид"),
                         onClick = { controller.openFullscreenGuide() },
                         size = 40.dp,
                         iconSize = 19.dp
@@ -532,7 +534,7 @@ fun HeroPlaybackOverlay(
                     if (!media && controller.channelHasArchive(channel)) {
                         CircleIconButton(
                             icon = Icons.Rounded.History,
-                            contentDescription = "Архив",
+                            contentDescription = tr("Архив"),
                             onClick = { controller.openFullscreenArchive() },
                             size = 40.dp,
                             iconSize = 19.dp
@@ -541,7 +543,7 @@ fun HeroPlaybackOverlay(
                     if (!media) {
                         CircleIconButton(
                             icon = if (recording) Icons.Rounded.Stop else Icons.Rounded.FiberManualRecord,
-                            contentDescription = if (recording) "Спри записа" else "Запис",
+                            contentDescription = if (recording) tr("Спри записа") else tr("Запис"),
                             onClick = { controller.toggleRecording() },
                             size = 40.dp,
                             iconSize = 19.dp,
@@ -551,7 +553,7 @@ fun HeroPlaybackOverlay(
                 }
                 CircleIconButton(
                     icon = if (controller.isFavorite(channel)) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = "Любим",
+                    contentDescription = tr("Любим"),
                     onClick = { controller.toggleFavorite(channel) },
                     size = if (compact) 40.dp else 44.dp,
                     iconSize = if (compact) 19.dp else 22.dp,
@@ -559,7 +561,7 @@ fun HeroPlaybackOverlay(
                 )
                 CircleIconButton(
                     icon = if (controller.isFullscreen && controller.previewChannel == null) Icons.Rounded.FullscreenExit else Icons.Rounded.Fullscreen,
-                    contentDescription = if (controller.isFullscreen && controller.previewChannel == null) "Изход от цял екран" else "Цял екран",
+                    contentDescription = if (controller.isFullscreen && controller.previewChannel == null) tr("Изход от цял екран") else tr("Цял екран"),
                     onClick = {
                         if (controller.previewChannel != null) controller.promotePreview(true) else controller.toggleFullscreen()
                     },
@@ -573,12 +575,12 @@ fun HeroPlaybackOverlay(
         when {
             status == PlaybackStatus.RESOLVING -> {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.42f)), contentAlignment = Alignment.Center) {
-                    PlaybackSpinner(label = "Свързване с потока…")
+                    PlaybackSpinner(label = tr("Свързване с потока…"))
                 }
             }
             status == PlaybackStatus.BUFFERING && controller.isBuffering -> {
                 Box(Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.28f)), contentAlignment = Alignment.Center) {
-                    PlaybackSpinner(label = "Зареждане…")
+                    PlaybackSpinner(label = tr("Зареждане…"))
                 }
             }
             status == PlaybackStatus.ERROR -> {
@@ -594,10 +596,10 @@ fun HeroPlaybackOverlay(
                             Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Palette.Live, modifier = Modifier.size(30.dp))
                         }
                         Spacer(Modifier.height(14.dp))
-                        Text("Каналът не можа да стартира", style = MaterialTheme.typography.headlineSmall, color = Color.White, textAlign = TextAlign.Center)
+                        Text(tr("Каналът не можа да стартира"), style = MaterialTheme.typography.headlineSmall, color = Color.White, textAlign = TextAlign.Center)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            controller.playerError ?: "Възникна грешка при свързване с потока.",
+                            controller.playerError ?: tr("Възникна грешка при свързване с потока."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.TextSecondary,
                             textAlign = TextAlign.Center
@@ -605,15 +607,15 @@ fun HeroPlaybackOverlay(
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (controller.canTryMpvForCurrent()) {
-                                PrimaryPill(text = "Пусни с MPV", icon = Icons.Rounded.PlayArrow, onClick = { controller.retryWithMpv() }, height = 44.dp)
+                                PrimaryPill(text = tr("Пусни с MPV"), icon = Icons.Rounded.PlayArrow, onClick = { controller.retryWithMpv() }, height = 44.dp)
                                 if (!compact) {
-                                    GhostPill(text = "Опитай отново", icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 44.dp)
+                                    GhostPill(text = tr("Опитай отново"), icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 44.dp)
                                 }
                             } else {
-                                PrimaryPill(text = "Опитай отново", icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 44.dp)
+                                PrimaryPill(text = tr("Опитай отново"), icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 44.dp)
                             }
                             if (compact) {
-                                GhostPill(text = "Друг канал", icon = Icons.Rounded.FormatListBulleted, onClick = { controller.selectTab(com.tvplayerbg.app.AppTab.CHANNELS) }, height = 44.dp)
+                                GhostPill(text = tr("Друг канал"), icon = Icons.Rounded.FormatListBulleted, onClick = { controller.selectTab(com.tvplayerbg.app.AppTab.CHANNELS) }, height = 44.dp)
                             }
                         }
                     }
@@ -623,7 +625,7 @@ fun HeroPlaybackOverlay(
                 Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
                     HeroControlButton(
                         icon = Icons.Rounded.PlayArrow,
-                        description = "Продължи",
+                        description = tr("Продължи"),
                         onClick = { controller.togglePlayPause() },
                         size = 76.dp,
                         primary = true
@@ -650,8 +652,8 @@ fun HeroPlaybackOverlay(
                         if (media) {
                             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                 Text(
-                                    if (archive != null) (archive.title?.takeIf { it.isNotBlank() } ?: "Запис от архива")
-                                    else (localRec?.nameWithoutExtension ?: "Запис от устройството"),
+                                    if (archive != null) (archive.title?.takeIf { it.isNotBlank() } ?: tr("Запис от архива"))
+                                    else (localRec?.nameWithoutExtension ?: tr("Запис от устройството")),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 13.sp else 17.sp),
                                     color = Color.White,
                                     maxLines = 1,
@@ -661,7 +663,7 @@ fun HeroPlaybackOverlay(
                                 if (!compact) {
                                     Text(
                                         if (archive != null) "${timeRange(archive)}  •  ${channel.safeName()}"
-                                        else "Запис от устройството  •  ${((localRec?.length() ?: 0L) / (1024L * 1024L)).coerceAtLeast(1L)} MB",
+                                        else trf("Запис от устройството  •  {0} MB", ((localRec?.length() ?: 0L) / (1024L * 1024L)).coerceAtLeast(1L)),
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                         color = Color.White.copy(alpha = 0.66f),
                                         maxLines = 1
@@ -694,7 +696,7 @@ fun HeroPlaybackOverlay(
                                 )
                                 if (!compact) {
                                     Text(
-                                        if (archive != null) "Запис от архива  •  −10 / +10 сек" else "Запис от устройството  •  −10 / +10 сек",
+                                        if (archive != null) tr("Запис от архива  •  −10 / +10 сек") else tr("Запис от устройството  •  −10 / +10 сек"),
                                         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.5.sp),
                                         color = Palette.Amber,
                                         maxLines = 1
@@ -706,7 +708,7 @@ fun HeroPlaybackOverlay(
                             if (now != null) {
                                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                                     Text(
-                                        now.title ?: "Програма",
+                                        now.title ?: tr("Програма"),
                                         style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 13.sp else 17.sp),
                                         color = Color.White,
                                         maxLines = 1,
@@ -719,7 +721,7 @@ fun HeroPlaybackOverlay(
                                 }
                             } else if (controller.nextProgramme != null) {
                                 Text(
-                                    "Следва: ${controller.nextProgramme?.title}",
+                                    trf("Следва: {0}", controller.nextProgramme?.title),
                                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 13.sp else 16.sp),
                                     color = Color.White,
                                     maxLines = 1,
@@ -743,16 +745,16 @@ fun HeroPlaybackOverlay(
                         }
                         if (media) {
                             LivePill(onClick = { controller.returnToLive() })
-                            HeroControlButton(Icons.Rounded.Replay10, "Назад 10 секунди", { controller.seekArchiveBy(-10_000L) })
+                            HeroControlButton(Icons.Rounded.Replay10, tr("Назад 10 секунди"), { controller.seekArchiveBy(-10_000L) })
                         } else {
-                            HeroControlButton(Icons.Rounded.SkipPrevious, "Предишен канал", { controller.prevNextChannel(-1) })
+                            HeroControlButton(Icons.Rounded.SkipPrevious, tr("Предишен канал"), { controller.prevNextChannel(-1) })
                         }
                     } else if (media) {
-                        HeroControlButton(Icons.Rounded.Replay10, "Назад 10 секунди", { controller.seekArchiveBy(-10_000L) }, size = 46.dp)
+                        HeroControlButton(Icons.Rounded.Replay10, tr("Назад 10 секунди"), { controller.seekArchiveBy(-10_000L) }, size = 46.dp)
                     }
                     HeroControlButton(
                         icon = if (controller.previewChannel != null) Icons.Rounded.PlayArrow else if (controller.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                        description = if (controller.previewChannel != null) "Гледай със звук" else if (controller.isPlaying) "Пауза" else "Пусни",
+                        description = if (controller.previewChannel != null) tr("Гледай със звук") else if (controller.isPlaying) tr("Пауза") else tr("Пусни"),
                         onClick = { controller.togglePlayPause() },
                         size = if (compact) 46.dp else 54.dp,
                         primary = true,
@@ -760,13 +762,13 @@ fun HeroPlaybackOverlay(
                     )
                     if (!compact) {
                         if (media) {
-                            HeroControlButton(Icons.Rounded.Forward10, "Напред 10 секунди", { controller.seekArchiveBy(10_000L) })
+                            HeroControlButton(Icons.Rounded.Forward10, tr("Напред 10 секунди"), { controller.seekArchiveBy(10_000L) })
                         } else {
-                            HeroControlButton(Icons.Rounded.SkipNext, "Следващ канал", { controller.prevNextChannel(1) })
+                            HeroControlButton(Icons.Rounded.SkipNext, tr("Следващ канал"), { controller.prevNextChannel(1) })
                         }
                         HeroControlButton(
                             icon = if (controller.isMuted) Icons.Rounded.VolumeOff else Icons.Rounded.VolumeUp,
-                            description = "Звук",
+                            description = tr("Звук"),
                             onClick = { controller.toggleMute() }
                         )
                         Box(
@@ -781,17 +783,17 @@ fun HeroPlaybackOverlay(
                         ) {
                             Text(
                                 text = when (controller.aspectMode()) {
-                                    1 -> "РАЗТЯГАНЕ"
-                                    2 -> "ПЪЛНО"
-                                    else -> "ПОБИРАНЕ"
+                                    1 -> tr("РАЗТЯГАНЕ")
+                                    2 -> tr("ПЪЛНО")
+                                    else -> tr("ПОБИРАНЕ")
                                 },
                                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.8.sp, fontSize = 10.sp),
                                 color = Color.White
                             )
                         }
                     } else if (media) {
-                        HeroControlButton(Icons.Rounded.Forward10, "Напред 10 секунди", { controller.seekArchiveBy(10_000L) }, size = 46.dp)
-                        HeroControlButton(Icons.Rounded.LiveTv, "На живо", { controller.returnToLive() }, size = 46.dp)
+                        HeroControlButton(Icons.Rounded.Forward10, tr("Напред 10 секунди"), { controller.seekArchiveBy(10_000L) }, size = 46.dp)
+                        HeroControlButton(Icons.Rounded.LiveTv, tr("На живо"), { controller.returnToLive() }, size = 46.dp)
                     }
                 }
             }
@@ -967,7 +969,7 @@ fun MiniPlayer(controller: AppController) {
                     .border(1.dp, Color.White.copy(alpha = 0.18f), CircleShape),
                 contentAlignment = Alignment.Center
             ) {
-                Icon(Icons.Rounded.Close, contentDescription = "Спри мини плейъра", tint = Color.White, modifier = Modifier.size(16.dp))
+                Icon(Icons.Rounded.Close, contentDescription = tr("Спри мини плейъра"), tint = Color.White, modifier = Modifier.size(16.dp))
             }
         }
         Row(
@@ -977,7 +979,7 @@ fun MiniPlayer(controller: AppController) {
             Column(Modifier.weight(1f)) {
                 Text(channel.safeName(), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 13.sp), color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 Text(
-                    controller.nowProgramme?.title ?: "На живо",
+                    controller.nowProgramme?.title ?: tr("На живо"),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                     color = Palette.TextSecondary,
                     maxLines = 1,
@@ -994,7 +996,7 @@ fun MiniPlayer(controller: AppController) {
             ) {
                 Icon(
                     imageVector = if (controller.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
-                    contentDescription = if (controller.isPlaying) "Пауза" else "Пусни",
+                    contentDescription = if (controller.isPlaying) tr("Пауза") else tr("Пусни"),
                     tint = Color(0xFF08080C),
                     modifier = Modifier.size(20.dp)
                 )

@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
@@ -177,12 +179,12 @@ fun ChannelsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
                 Column(Modifier.fillMaxWidth().padding(start = 48.dp, end = 48.dp, top = 28.dp, bottom = 8.dp)) {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Column(Modifier.weight(1f)) {
-                            Text("БИБЛИОТЕКА", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = 11.sp), color = Palette.Cyan)
+                            Text(tr("БИБЛИОТЕКА"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = 11.sp), color = Palette.Cyan)
                             Spacer(Modifier.height(5.dp))
-                            Text("Канали", style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.6.sp)), color = Color.White)
+                            Text(tr("Канали"), style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = 36.sp, lineHeight = 42.sp, letterSpacing = (-0.6.sp)), color = Color.White)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "${channels.size} канала  •  ${controller.activeProfile?.displayName() ?: "TVPlayerBG"}",
+                                trf("{0} канала  •  {1}", channels.size, controller.activeProfile?.displayName() ?: "TVPlayerBG"),
                                 style = MaterialTheme.typography.bodyMedium,
                                 color = Palette.TextSecondary,
                                 maxLines = 1,
@@ -190,14 +192,14 @@ fun ChannelsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
                             )
                         }
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            GhostPill("Търсене", Icons.Rounded.Search, { controller.selectTab(AppTab.SEARCH) }, height = 44.dp)
-                            GhostPill("Обнови", Icons.Rounded.Refresh, { controller.refreshChannels(true) }, height = 44.dp)
+                            GhostPill(tr("Търсене"), Icons.Rounded.Search, { controller.selectTab(AppTab.SEARCH) }, height = 44.dp)
+                            GhostPill(tr("Обнови"), Icons.Rounded.Refresh, { controller.refreshChannels(true) }, height = 44.dp)
                         }
                     }
                     Spacer(Modifier.height(14.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         item(key = "cat-all") {
-                            CategoryChip("Всички", channels.size, categoryId == Category.ALL) { controller.selectedCategoryId = Category.ALL }
+                            CategoryChip(tr("Всички"), channels.size, categoryId == Category.ALL) { controller.selectedCategoryId = Category.ALL }
                         }
                         items(categories, key = { "cat-${it.id}" }) { cat ->
                             CategoryChip(cat.name, cat.count, categoryId == cat.id) { controller.selectedCategoryId = cat.id }
@@ -207,7 +209,7 @@ fun ChannelsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
             }
             Box(Modifier.weight(1f)) {
                 if (list.isEmpty()) {
-                    EmptyState(Icons.Rounded.LiveTv, "Няма канали", "В тази категория все още няма канали. Изберете друга категория или обновете източника.")
+                    EmptyState(Icons.Rounded.LiveTv, tr("Няма канали"), tr("В тази категория все още няма канали. Изберете друга категория или обновете източника."))
                 } else {
                     ChannelGrid(controller, list, enableFocusPreview = true)
                 }
@@ -233,18 +235,18 @@ fun ChannelsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
                 Column(Modifier.fillMaxWidth().padding(start = hp, end = hp, top = 14.dp, bottom = 4.dp)) {
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f)) {
-                            Text("БИБЛИОТЕКА", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontSize = 10.sp), color = Palette.Cyan)
-                            Text("Канали", style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 27.sp), color = Color.White)
-                            Text("${channels.size} канала  •  ${controller.activeProfile?.displayName() ?: "TVPlayerBG"}", style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = Palette.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(tr("БИБЛИОТЕКА"), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontSize = 10.sp), color = Palette.Cyan)
+                            Text(tr("Канали"), style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 27.sp), color = Color.White)
+                            Text(trf("{0} канала  •  {1}", channels.size, controller.activeProfile?.displayName() ?: "TVPlayerBG"), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp), color = Palette.TextSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
-                        CircleIconButton(Icons.Rounded.Search, "Търсене", { controller.selectTab(AppTab.SEARCH) }, size = 42.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
+                        CircleIconButton(Icons.Rounded.Search, tr("Търсене"), { controller.selectTab(AppTab.SEARCH) }, size = 42.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
                         Spacer(Modifier.width(8.dp))
-                        CircleIconButton(Icons.Rounded.Refresh, "Обнови", { controller.refreshChannels(true) }, size = 42.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
+                        CircleIconButton(Icons.Rounded.Refresh, tr("Обнови"), { controller.refreshChannels(true) }, size = 42.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
                     }
                     Spacer(Modifier.height(10.dp))
                     LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 8.dp)) {
                         item(key = "cat-all-m") {
-                            CategoryChip("Всички", channels.size, categoryId == Category.ALL) { controller.selectedCategoryId = Category.ALL }
+                            CategoryChip(tr("Всички"), channels.size, categoryId == Category.ALL) { controller.selectedCategoryId = Category.ALL }
                         }
                         items(categories, key = { "cat-m-${it.id}" }) { cat ->
                             CategoryChip(cat.name, cat.count, categoryId == cat.id) { controller.selectedCategoryId = cat.id }
@@ -254,7 +256,7 @@ fun ChannelsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
             }
             Box(Modifier.weight(1f)) {
                 if (list.isEmpty()) {
-                    EmptyState(Icons.Rounded.LiveTv, "Няма канали", "В тази категория все още няма канали. Изберете друга категория или обновете източника.")
+                    EmptyState(Icons.Rounded.LiveTv, tr("Няма канали"), tr("В тази категория все още няма канали. Изберете друга категория или обновете източника."))
                 } else {
                     LazyVerticalGrid(
                         columns = GridCells.Fixed(2),
@@ -286,19 +288,19 @@ fun FavoritesScreen(controller: AppController, wide: Boolean, modifier: Modifier
     val favorites = controller.favorites
     ScreenScaffold(
         controller = controller,
-        eyebrow = "КОЛЕКЦИЯ",
-        title = "Любими канали",
-        subtitle = if (favorites.isEmpty()) "Запазете каналите, които гледате най-често" else "${favorites.size} запазени канала  •  ${controller.activeProfile?.displayName() ?: "TVPlayerBG"}",
+        eyebrow = tr("КОЛЕКЦИЯ"),
+        title = tr("Любими канали"),
+        subtitle = if (favorites.isEmpty()) tr("Запазете каналите, които гледате най-често") else trf("{0} запазени канала  •  {1}", favorites.size, controller.activeProfile?.displayName() ?: "TVPlayerBG"),
         modifier = modifier
     ) {
         if (favorites.isEmpty()) {
             Box(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                 EmptyState(
                     icon = Icons.Rounded.FavoriteBorder,
-                    title = "Няма любими канали",
-                    body = "Натиснете сърцето върху канал или върху „Добави в любими“ в началния екран, за да го запазите тук за бърз достъп.",
+                    title = tr("Няма любими канали"),
+                    body = tr("Натиснете сърцето върху канал или върху „Добави в любими“ в началния екран, за да го запазите тук за бърз достъп."),
                     action = {
-                        PrimaryPill("Разгледай каналите", Icons.Rounded.LiveTv, { controller.selectTab(AppTab.CHANNELS) })
+                        PrimaryPill(tr("Разгледай каналите"), Icons.Rounded.LiveTv, { controller.selectTab(AppTab.CHANNELS) })
                     },
                     modifier = Modifier.padding(top = 12.dp)
                 )
@@ -333,12 +335,12 @@ fun SearchScreen(controller: AppController, wide: Boolean, modifier: Modifier = 
                 val phone = maxWidth < 700.dp
                 val hp = if (phone) 20.dp else 48.dp
                 Column(Modifier.fillMaxWidth().padding(start = hp, end = hp, top = if (phone) 14.dp else 30.dp, bottom = 8.dp)) {
-                    Text("ОТКРИЙ", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = 11.sp), color = Palette.Cyan)
+                    Text(tr("ОТКРИЙ"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = 11.sp), color = Palette.Cyan)
                     Spacer(Modifier.height(5.dp))
-                    Text("Търсене", style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 28.sp else 36.sp, lineHeight = if (phone) 33.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
+                    Text(tr("Търсене"), style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 28.sp else 36.sp, lineHeight = if (phone) 33.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "Намерете канал по име, номер или категория",
+                        tr("Намерете канал по име, номер или категория"),
                         style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (phone) 13.sp else 14.sp),
                         color = Palette.TextSecondary
                     )
@@ -360,7 +362,7 @@ fun SearchScreen(controller: AppController, wide: Boolean, modifier: Modifier = 
                         Box(Modifier.weight(1f)) {
                             if (query.isEmpty()) {
                                 Text(
-                                    "Търсете канал, група или номер…",
+                                    tr("Търсете канал, група или номер…"),
                                     style = MaterialTheme.typography.bodyLarge.copy(fontSize = if (phone) 14.sp else 16.sp),
                                     color = Palette.TextTertiary,
                                     maxLines = 1
@@ -388,14 +390,14 @@ fun SearchScreen(controller: AppController, wide: Boolean, modifier: Modifier = 
                                     .focusClick { controller.searchQuery = "" },
                                 contentAlignment = Alignment.Center
                             ) {
-                                Icon(Icons.Rounded.Close, contentDescription = "Изчисти", tint = Color.White, modifier = Modifier.size(17.dp))
+                                Icon(Icons.Rounded.Close, contentDescription = tr("Изчисти"), tint = Color.White, modifier = Modifier.size(17.dp))
                             }
                         }
                     }
 
                     if (query.isBlank()) {
                         Spacer(Modifier.height(18.dp))
-                        Text("Категории", style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = Palette.TextSecondary)
+                        Text(tr("Категории"), style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold), color = Palette.TextSecondary)
                         Spacer(Modifier.height(9.dp))
                         LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 12.dp)) {
                             items(categories, key = { "search-cat-${it.id}" }) { cat ->
@@ -408,7 +410,7 @@ fun SearchScreen(controller: AppController, wide: Boolean, modifier: Modifier = 
                     } else {
                         Spacer(Modifier.height(14.dp))
                         Text(
-                            text = if (results.isEmpty()) "Няма намерени канали за „$query“" else "Намерени: ${results.size} ${if (results.size == 1) "канал" else "канала"}",
+                            text = if (results.isEmpty()) trf("Няма намерени канали за „{0}“", query) else trf("Намерени: {0} {1}", results.size, tr(if (results.size == 1) "канал" else "канала")),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Medium, fontSize = 14.sp),
                             color = Palette.TextSecondary,
                             maxLines = 1,
@@ -422,16 +424,16 @@ fun SearchScreen(controller: AppController, wide: Boolean, modifier: Modifier = 
                     query.isBlank() -> {
                         EmptyState(
                             icon = Icons.Rounded.Search,
-                            title = if (compactSearch) "Търсене на канали" else "Търсете във всички канали",
-                            body = "Въведете име, част от името, номер или категория. Резултатите се показват веднага, а избраният канал се отваря директно в началния екран.",
+                            title = if (compactSearch) tr("Търсене на канали") else tr("Търсете във всички канали"),
+                            body = tr("Въведете име, част от името, номер или категория. Резултатите се показват веднага, а избраният канал се отваря директно в началния екран."),
                             modifier = Modifier.padding(top = if (compactSearch) 4.dp else 18.dp)
                         )
                     }
                     results.isEmpty() -> {
                         EmptyState(
                             icon = Icons.Rounded.Search,
-                            title = "Няма съвпадения",
-                            body = "Опитайте с друга дума или изберете категория от бързите предложения по-горе.",
+                            title = tr("Няма съвпадения"),
+                            body = tr("Опитайте с друга дума или изберете категория от бързите предложения по-горе."),
                             modifier = Modifier.padding(top = 18.dp)
                         )
                     }

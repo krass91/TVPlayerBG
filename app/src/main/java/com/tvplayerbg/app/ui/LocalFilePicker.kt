@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
 import android.Manifest
 import android.os.Build
 import android.os.Environment
@@ -86,7 +87,7 @@ private fun isPickedFile(name: String, kind: String): Boolean {
 fun LocalFilePicker(
     onDismiss: () -> Unit,
     onPicked: (text: String, name: String, size: Long) -> Unit,
-    title: String = "Избери M3U файл",
+    title: String = tr("Избери M3U файл"),
     kind: String = "m3u",
     onPickedFile: ((file: File, name: String) -> Unit)? = null
 ) {
@@ -111,9 +112,9 @@ fun LocalFilePicker(
     val permissionLauncher = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { granted ->
         accessTick++
         error = when {
-            !granted -> "Достъпът до файлове не е разрешен. Можете да въведете листата като URL или текст."
+            !granted -> tr("Достъпът до файлове не е разрешен. Можете да въведете листата като URL или текст.")
             !StorageAccess.hasFileAccess(context) ->
-                "Устройството не позволява пълен достъп до файлове. Използвайте URL или поставете текста на листата."
+                tr("Устройството не позволява пълен достъп до файлове. Използвайте URL или поставете текста на листата.")
             else -> null
         }
     }
@@ -179,7 +180,7 @@ fun LocalFilePicker(
                             color = Color.White
                         )
                         Text(
-                            text = if (hasAccess) dir.absolutePath else "Достъп до файлове на устройството",
+                            text = if (hasAccess) dir.absolutePath else tr("Достъп до файлове на устройството"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = Palette.TextSecondary,
                             maxLines = 1,
@@ -188,7 +189,7 @@ fun LocalFilePicker(
                     }
                     CircleIconButton(
                         icon = Icons.Rounded.Close,
-                        contentDescription = "Затвори",
+                        contentDescription = tr("Затвори"),
                         onClick = onDismiss,
                         size = 38.dp,
                         iconSize = 18.dp,
@@ -211,9 +212,9 @@ fun LocalFilePicker(
                     ) {
                         Icon(Icons.Rounded.SdStorage, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(22.dp))
                         Text(
-                            (if (kind == "epg") "За да изберете EPG файл (.xml / .xml.gz) от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. "
-                                else "За да изберете .m3u / .m3u8 файл от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. ") +
-                                "След разрешаването тук ще се покажат папките (напр. „Изтегляния“).",
+                            (if (kind == "epg") tr("За да изберете EPG файл (.xml / .xml.gz) от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. ")
+                                else tr("За да изберете .m3u / .m3u8 файл от паметта на устройството, TVPlayerBG се нуждае от достъп до файлове. ")) +
+                                tr("След разрешаването тук ще се покажат папките (напр. „Изтегляния“)."),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                             color = Palette.TextSecondary
                         )
@@ -221,13 +222,13 @@ fun LocalFilePicker(
                     Spacer(Modifier.height(14.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         PrimaryPill(
-                            text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) "Разреши достъп до файлове" else "Разреши достъп",
+                            text = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) tr("Разреши достъп до файлове") else tr("Разреши достъп"),
                             icon = Icons.Rounded.FolderOpen,
                             onClick = { requestAccess() },
                             height = 44.dp,
                             modifier = Modifier.focusRequester(accessFocus)
                         )
-                        GhostPill("Провери отново", Icons.Rounded.Refresh, { accessTick++ }, height = 44.dp)
+                        GhostPill(tr("Провери отново"), Icons.Rounded.Refresh, { accessTick++ }, height = 44.dp)
                     }
                     error?.let { message ->
                         Spacer(Modifier.height(10.dp))
@@ -238,14 +239,14 @@ fun LocalFilePicker(
                     }
                     Spacer(Modifier.height(12.dp))
                     Text(
-                        "Ако устройството не позволява достъп до файлове, можете да поставите листата като текст или URL в полето на източника.",
+                        tr("Ако устройството не позволява достъп до файлове, можете да поставите листата като текст или URL в полето на източника."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                         color = Palette.TextTertiary
                     )
                 } else {
                     Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                         GhostPill(
-                            "Изтегляния",
+                            tr("Изтегляния"),
                             Icons.Rounded.FolderOpen,
                             {
                                 dir = StorageAccess.startDirectory(context)
@@ -255,7 +256,7 @@ fun LocalFilePicker(
                             modifier = if (entries.isEmpty()) Modifier.focusRequester(listFocus) else Modifier
                         )
                         GhostPill(
-                            "Нагоре",
+                            tr("Нагоре"),
                             Icons.Rounded.ArrowUpward,
                             {
                                 val parent = dir.parentFile
@@ -267,7 +268,7 @@ fun LocalFilePicker(
                             height = 38.dp
                         )
                         GhostPill(
-                            "Памет",
+                            tr("Памет"),
                             Icons.Rounded.SdStorage,
                             {
                                 @Suppress("DEPRECATION")
@@ -290,8 +291,8 @@ fun LocalFilePicker(
                     Spacer(Modifier.height(10.dp))
                     if (entries.isEmpty()) {
                         Text(
-                            if (kind == "epg") "Няма намерени .xml / .xml.gz файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали EPG файла."
-                            else "Няма намерени .m3u / .m3u8 файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали листата.",
+                            if (kind == "epg") tr("Няма намерени .xml / .xml.gz файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали EPG файла.")
+                            else tr("Няма намерени .m3u / .m3u8 файлове в тази папка. Отворете „Изтегляния“ или папката, в която сте записали листата."),
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = 13.5.sp, lineHeight = 19.sp),
                             color = Palette.TextSecondary,
                             modifier = Modifier.padding(vertical = 16.dp)
@@ -311,7 +312,7 @@ fun LocalFilePicker(
                                                 dir = f
                                                 error = null
                                             } else {
-                                                error = "Папката не може да бъде отворена."
+                                                error = tr("Папката не може да бъде отворена.")
                                             }
                                         } else if (kind == "epg" && onPickedFile != null) {
                                             onPickedFile(f, f.name)

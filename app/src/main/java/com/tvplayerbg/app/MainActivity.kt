@@ -9,6 +9,7 @@ import androidx.activity.compose.setContent
 import androidx.core.view.WindowCompat
 import com.tvplayerbg.app.ui.TVPlayerApp
 import com.tvplayerbg.app.ui.TVPlayerTheme
+import com.tvplayerbg.app.util.AppText
 
 class MainActivity : ComponentActivity() {
 
@@ -16,6 +17,7 @@ class MainActivity : ComponentActivity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppText.applyFrom(this)
         WindowCompat.setDecorFitsSystemWindows(window, false)
         window.addFlags(WindowManager.LayoutParams.FLAG_KEEP_SCREEN_ON)
         window.statusBarColor = Color.TRANSPARENT

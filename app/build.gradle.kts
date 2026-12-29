@@ -12,8 +12,8 @@ android {
         minSdk = 24
         targetSdk = 36
         versionCode = 1
-        versionName = "1.5.3"
-        versionCode = 14
+        versionName = "1.6.0"
+        versionCode = 15
         vectorDrawables.useSupportLibrary = true
         ndk {
             // Physical phones, Android TV boxes and the x86_64 emulator used for testing.

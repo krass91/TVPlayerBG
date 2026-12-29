@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -76,9 +78,9 @@ fun GuideScreen(controller: AppController, wide: Boolean, modifier: Modifier = M
         Box(modifier.fillMaxSize().background(Palette.Bg), contentAlignment = Alignment.TopCenter) {
             EmptyState(
                 icon = Icons.Rounded.CalendarMonth,
-                title = "Няма канали за ТВ гид",
-                body = "Добавете източник с канали и EPG гид. След това програмата на всички канали ще се показва тук по дни и часове.",
-                action = { PrimaryPill("Към източниците", Icons.Rounded.Dns, { controller.selectTab(AppTab.SOURCES) }) },
+                title = tr("Няма канали за ТВ гид"),
+                body = tr("Добавете източник с канали и EPG гид. След това програмата на всички канали ще се показва тук по дни и часове."),
+                action = { PrimaryPill(tr("Към източниците"), Icons.Rounded.Dns, { controller.selectTab(AppTab.SOURCES) }) },
                 modifier = Modifier.padding(top = 40.dp)
             )
         }
@@ -117,7 +119,7 @@ fun GuideScreen(controller: AppController, wide: Boolean, modifier: Modifier = M
             // ---------------------------------------------------------------- header
             Column(Modifier.fillMaxWidth().padding(start = hp, end = hp, top = if (wide) 28.dp else 14.dp, bottom = 8.dp)) {
                 Text(
-                    "ПРОГРАМА",
+                    tr("ПРОГРАМА"),
                     style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (wide) 11.sp else 10.sp),
                     color = Palette.Cyan
                 )
@@ -125,7 +127,7 @@ fun GuideScreen(controller: AppController, wide: Boolean, modifier: Modifier = M
                 Row(verticalAlignment = Alignment.Bottom) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "ТВ гид",
+                            tr("ТВ гид"),
                             style = MaterialTheme.typography.displayMedium.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = if (wide) 36.sp else 27.sp,
@@ -137,8 +139,8 @@ fun GuideScreen(controller: AppController, wide: Boolean, modifier: Modifier = M
                         Spacer(Modifier.height(3.dp))
                         Text(
                             text = buildString {
-                                append(channels.size).append(" канала  •  ").append(dayText)
-                                if (epgLoading) append("  •  зареждане на EPG…")
+                                append(channels.size).append(tr(" канала  •  ")).append(dayText)
+                                if (epgLoading) append(tr("  •  зареждане на EPG…"))
                             },
                             style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (wide) 14.sp else 12.5.sp),
                             color = Palette.TextSecondary,
@@ -184,9 +186,9 @@ fun GuideScreen(controller: AppController, wide: Boolean, modifier: Modifier = M
                     ) {
                         CircularProgressIndicator(color = Palette.Cyan, trackColor = Color.White.copy(alpha = 0.14f), strokeWidth = 3.dp, modifier = Modifier.size(42.dp))
                         Spacer(Modifier.height(14.dp))
-                        Text("Зареждане на EPG гайда…", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(tr("Зареждане на EPG гайда…"), style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Spacer(Modifier.height(4.dp))
-                        Text("Изтегляме телевизионната програма от източника.", style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
+                        Text(tr("Изтегляме телевизионната програма от източника."), style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
                     }
                 }
                 !hasGuide -> {
@@ -234,7 +236,7 @@ fun DayNavigator(
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 6.dp else 8.dp)) {
         CircleIconButton(
             icon = Icons.Rounded.ChevronLeft,
-            contentDescription = "Предишен ден",
+            contentDescription = tr("Предишен ден"),
             onClick = onPrevious,
             size = if (compact) 36.dp else 42.dp,
             iconSize = 19.dp,
@@ -265,7 +267,7 @@ fun DayNavigator(
         }
         CircleIconButton(
             icon = Icons.Rounded.ChevronRight,
-            contentDescription = "Следващ ден",
+            contentDescription = tr("Следващ ден"),
             onClick = onNext,
             size = if (compact) 36.dp else 42.dp,
             iconSize = 19.dp,
@@ -274,11 +276,11 @@ fun DayNavigator(
             borderColor = Palette.Stroke
         )
         if (!compact) {
-            GhostPill("EPG настройки", Icons.Rounded.Settings, onEpgSettings, height = 42.dp)
+            GhostPill(tr("EPG настройки"), Icons.Rounded.Settings, onEpgSettings, height = 42.dp)
         } else {
             CircleIconButton(
                 icon = Icons.Rounded.Settings,
-                contentDescription = "EPG настройки",
+                contentDescription = tr("EPG настройки"),
                 onClick = onEpgSettings,
                 size = 36.dp,
                 iconSize = 17.dp,
@@ -314,9 +316,9 @@ private fun ColumnScope.GuidePanelBody(
             ) {
                 CircularProgressIndicator(color = Palette.Cyan, trackColor = Color.White.copy(alpha = 0.14f), strokeWidth = 3.dp, modifier = Modifier.size(40.dp))
                 Spacer(Modifier.height(14.dp))
-                Text("Зареждане на EPG гайда…", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                Text(tr("Зареждане на EPG гайда…"), style = MaterialTheme.typography.titleMedium, color = Color.White)
                 Spacer(Modifier.height(4.dp))
-                Text("Изтегляме телевизионната програма от източника.", style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
+                Text(tr("Изтегляме телевизионната програма от източника."), style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
             }
         }
         !hasGuide -> {
@@ -335,15 +337,15 @@ private fun ColumnScope.GuidePanelBody(
             ) {
                 EmptyState(
                     icon = Icons.Rounded.CalendarMonth,
-                    title = "Няма програма за този канал",
-                    body = "За $dayText няма данни за „${channel.safeName()}“. Проверете дали EPG гайдът съдържа канала (tvg-id / epg-id) или изберете друг ден.",
+                    title = tr("Няма програма за този канал"),
+                    body = trf("За {0} няма данни за „{1}“. Проверете дали EPG гайдът съдържа канала (tvg-id / epg-id) или изберете друг ден.", dayText, channel.safeName()),
                     modifier = Modifier.padding(top = if (compact) 8.dp else 20.dp)
                 )
                 Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                     controller.activeProfile?.let { profile ->
-                        GhostPill("Редактирай EPG", Icons.Rounded.Edit, { controller.openEditSource(profile) }, height = 44.dp)
+                        GhostPill(tr("Редактирай EPG"), Icons.Rounded.Edit, { controller.openEditSource(profile) }, height = 44.dp)
                     }
-                    GhostPill("EPG настройки", Icons.Rounded.Settings, { controller.openSettingsData() }, height = 44.dp)
+                    GhostPill(tr("EPG настройки"), Icons.Rounded.Settings, { controller.openSettingsData() }, height = 44.dp)
                 }
                 Spacer(Modifier.height(20.dp))
             }
@@ -368,7 +370,7 @@ private fun ColumnScope.GuidePanelBody(
             }
             Spacer(Modifier.height(if (compact) 6.dp else 10.dp))
             Text(
-                "ЦЯЛАТА ПРОГРАМА  •  ${programmes.size} ПРЕДАВАНИЯ",
+                trf("ЦЯЛАТА ПРОГРАМА  •  {0} ПРЕДАВАНИЯ", programmes.size),
                 style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.3.sp, fontSize = 10.sp),
                 color = Palette.TextSecondary,
                 modifier = Modifier.padding(start = 2.dp, bottom = 6.dp)
@@ -440,7 +442,7 @@ private fun GuideChannelHeader(
                 val currentTitle = controller.nowProgramme?.takeIf { isToday }?.title
                 if (!currentTitle.isNullOrBlank() && !compact) {
                     Text(
-                        "Сега: $currentTitle",
+                        trf("Сега: {0}", currentTitle),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                         color = Palette.TextSecondary,
                         maxLines = 1,
@@ -450,7 +452,7 @@ private fun GuideChannelHeader(
             }
             Spacer(Modifier.width(8.dp))
             PrimaryPill(
-                text = if (compact) "Гледай" else "Гледай канала",
+                text = if (compact) tr("Гледай") else tr("Гледай канала"),
                 icon = Icons.Rounded.PlayArrow,
                 onClick = { controller.openChannelFullscreen(channel) },
                 height = if (compact) 42.dp else 46.dp
@@ -472,9 +474,9 @@ private fun GuideSetupPanel(controller: AppController, epgError: String?, compac
                 }
                 Spacer(Modifier.width(14.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Няма зареден EPG гид", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = if (compact) 19.sp else 22.sp), color = Color.White)
+                    Text(tr("Няма зареден EPG гид"), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = if (compact) 19.sp else 22.sp), color = Color.White)
                     Text(
-                        "Добавете телевизионна програма, за да виждате какво дават по каналите.",
+                        tr("Добавете телевизионна програма, за да виждате какво дават по каналите."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                         color = Palette.TextSecondary
                     )
@@ -482,7 +484,7 @@ private fun GuideSetupPanel(controller: AppController, epgError: String?, compac
             }
             Spacer(Modifier.height(14.dp))
             Text(
-                "EPG гидът е XMLTV файл (.xml или .xml.gz) с програмата за каналите. Можете да го зададете по два начина:\n• индивидуален EPG URL за конкретния източник (бутон „Редактирай източника“);\n• EPG гид по подразбиране за всички M3U / MAG източници в Настройки → Данни.\nXtream източниците използват автоматично xmltv.php на своя сървър.",
+                tr("EPG гидът е XMLTV файл (.xml или .xml.gz) с програмата за каналите. Можете да го зададете по два начина:\n• индивидуален EPG URL за конкретния източник (бутон „Редактирай източника“);\n• EPG гид по подразбиране за всички M3U / MAG източници в Настройки → Данни.\nXtream източниците използват автоматично xmltv.php на своя сървър."),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (compact) 13.sp else 14.sp, lineHeight = if (compact) 19.sp else 22.sp),
                 color = Palette.TextSecondary
             )
@@ -505,15 +507,15 @@ private fun GuideSetupPanel(controller: AppController, epgError: String?, compac
             Column(verticalArrangement = Arrangement.spacedBy(9.dp)) {
                 controller.activeProfile?.let { profile ->
                     PrimaryPill(
-                        text = "Добави / редактирай EPG на източника",
+                        text = tr("Добави / редактирай EPG на източника"),
                         icon = Icons.Rounded.Edit,
                         onClick = { controller.openEditSource(profile) },
                         height = 46.dp
                     )
                 }
                 Row(horizontalArrangement = Arrangement.spacedBy(9.dp), verticalAlignment = Alignment.CenterVertically) {
-                    GhostPill("EPG настройки", Icons.Rounded.Settings, { controller.openSettingsData() }, height = 44.dp)
-                    GhostPill("Опитай отново", Icons.Rounded.Refresh, { controller.refreshEpg() }, height = 44.dp)
+                    GhostPill(tr("EPG настройки"), Icons.Rounded.Settings, { controller.openSettingsData() }, height = 44.dp)
+                    GhostPill(tr("Опитай отново"), Icons.Rounded.Refresh, { controller.refreshEpg() }, height = 44.dp)
                 }
             }
         }
@@ -571,7 +573,7 @@ private fun GuideChannelRow(
                 listOfNotNull(
                     if (showNumber) channel.number?.takeIf { it.isNotBlank() }?.let { "№ $it" } else null,
                     channel.group?.takeIf { it.isNotBlank() }
-                ).joinToString("  •  ").ifBlank { "Канал" },
+                ).joinToString("  •  ").ifBlank { tr("Канал") },
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                 color = Palette.TextSecondary,
                 maxLines = 1,
@@ -673,14 +675,14 @@ private fun GuideProgrammeCard(
                 modifier = Modifier.weight(1f)
             )
             when {
-                isNow -> LiveBadge(text = "СЕГА", compact = true)
-                isPast -> Tag("МИНАЛО")
-                else -> Tag("${minutes} МИН", color = Palette.Cyan)
+                isNow -> LiveBadge(text = tr("СЕГА"), compact = true)
+                isPast -> Tag(tr("МИНАЛО"))
+                else -> Tag(trf("{0} МИН", minutes), color = Palette.Cyan)
             }
         }
         Spacer(Modifier.height(10.dp))
         Text(
-            text = programme.title?.takeIf { it.isNotBlank() } ?: "Без заглавие",
+            text = programme.title?.takeIf { it.isNotBlank() } ?: tr("Без заглавие"),
             style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold, fontSize = 18.sp, lineHeight = 23.sp),
             color = if (isPast) Palette.TextSecondary else Color.White,
             maxLines = 2,
@@ -700,7 +702,7 @@ private fun GuideProgrammeCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
             Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = if (isPast) Palette.TextTertiary else accent, modifier = Modifier.size(17.dp))
             Text(
-                if (isPast) "Гледай канала на живо" else "Гледай канала",
+                if (isPast) tr("Гледай канала на живо") else tr("Гледай канала"),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 11.5.sp),
                 color = if (isPast) Palette.TextTertiary else accent,
                 maxLines = 1
@@ -759,14 +761,14 @@ private fun GuideProgrammeRow(
         Column(Modifier.weight(1f)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    programme.title?.takeIf { it.isNotBlank() } ?: "Без заглавие",
+                    programme.title?.takeIf { it.isNotBlank() } ?: tr("Без заглавие"),
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.sp),
                     color = if (isPast) Palette.TextSecondary else Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.weight(1f, fill = false)
                 )
-                if (isNow) LiveBadge(text = "СЕГА", compact = true)
+                if (isNow) LiveBadge(text = tr("СЕГА"), compact = true)
             }
             if (!programme.description.isNullOrBlank()) {
                 Spacer(Modifier.height(2.dp))
@@ -782,7 +784,7 @@ private fun GuideProgrammeRow(
         Spacer(Modifier.width(8.dp))
         Icon(
             Icons.Rounded.PlayArrow,
-            contentDescription = "Гледай канала",
+            contentDescription = tr("Гледай канала"),
             tint = if (focused) Color.White else if (isPast) Palette.TextTertiary else Palette.Cyan,
             modifier = Modifier.size(22.dp)
         )
@@ -793,9 +795,9 @@ fun dayTitle(dayStart: Long, todayStart: Long): String {
     val diff = Math.round((dayStart - todayStart) / 86_400_000.0)
     val locale = Locale("bg", "BG")
     val prefix = when (diff) {
-        0L -> "Днес"
-        -1L -> "Вчера"
-        1L -> "Утре"
+        0L -> tr("Днес")
+        -1L -> tr("Вчера")
+        1L -> tr("Утре")
         else -> null
     }
     val formatted = SimpleDateFormat("EEEE, d MMMM", locale).format(Date(dayStart))

@@ -2,6 +2,7 @@
 
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -433,7 +434,7 @@ fun EmptyState(
 }
 
 @Composable
-fun PlaybackSpinner(modifier: Modifier = Modifier, label: String = "Свързване с потока…") {
+fun PlaybackSpinner(modifier: Modifier = Modifier, label: String = tr("Свързване с потока…")) {
     Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(12.dp)) {
         androidx.compose.material3.CircularProgressIndicator(
             modifier = Modifier.size(38.dp),
@@ -559,7 +560,7 @@ fun LandscapeChannelCard(
             )
             val show = nowTitle?.takeIf { it.isNotBlank() }
             Text(
-                text = show ?: (channel.group?.takeIf { it.isNotBlank() } ?: "На живо"),
+                text = show ?: (channel.group?.takeIf { it.isNotBlank() } ?: tr("На живо")),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                 color = Color.White.copy(alpha = 0.72f),
                 maxLines = 1,
@@ -584,7 +585,7 @@ fun LandscapeChannelCard(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Box(Modifier.size(6.dp).background(Palette.Green, CircleShape))
-                    Text("ГЛЕДАТЕ", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp), color = Color.White)
+                    Text(tr("ГЛЕДАТЕ"), style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp), color = Color.White)
                 }
             } else {
                 LiveBadge(compact = true)
@@ -699,7 +700,7 @@ fun ChannelTile(
             ) {
                 Icon(
                     imageVector = if (isFavorite) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = if (isFavorite) "Премахни от любими" else "Добави в любими",
+                    contentDescription = if (isFavorite) tr("Премахни от любими") else tr("Добави в любими"),
                     tint = if (isFavorite) Palette.Pink else Color.White.copy(alpha = 0.82f),
                     modifier = Modifier.size(17.dp)
                 )
@@ -715,7 +716,7 @@ fun ChannelTile(
                     horizontalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     Box(Modifier.size(5.dp).background(Palette.Green, CircleShape))
-                    Text("В ЕФИР", style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp), color = Color.White)
+                    Text(tr("В ЕФИР"), style = MaterialTheme.typography.labelSmall.copy(fontSize = 9.sp, fontWeight = FontWeight.Bold, letterSpacing = 0.6.sp), color = Color.White)
                 }
             }
         }
@@ -730,7 +731,7 @@ fun ChannelTile(
         )
         Spacer(Modifier.height(2.dp))
         Text(
-            text = channel.group?.takeIf { it.isNotBlank() } ?: "Без категория",
+            text = channel.group?.takeIf { it.isNotBlank() } ?: tr("Без категория"),
             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
             color = Palette.TextSecondary,
             maxLines = 1,
@@ -809,9 +810,9 @@ fun profileTypeLabel(type: String?): String = when (type) {
 }
 
 fun profileTypeDescription(type: String?): String = when (type) {
-    Profile.TYPE_M3U -> "URL, файл от устройството или текст"
-    Profile.TYPE_XTREAM -> "Сървър, потребител и парола"
-    else -> "Портал и MAC адрес"
+    Profile.TYPE_M3U -> tr("URL, файл от устройството или текст")
+    Profile.TYPE_XTREAM -> tr("Сървър, потребител и парола")
+    else -> tr("Портал и MAC адрес")
 }
 
 /** Shared modal surface styling. */

@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -97,7 +99,7 @@ fun ChannelNumberOverlay(input: String, modifier: Modifier = Modifier) {
             }
             Column {
                 Text(
-                    "ИЗБЕРИ КАНАЛ",
+                    tr("ИЗБЕРИ КАНАЛ"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontSize = 9.5.sp),
                     color = Palette.Cyan
                 )
@@ -108,7 +110,7 @@ fun ChannelNumberOverlay(input: String, modifier: Modifier = Modifier) {
                         color = Color.White
                     )
                     Text(
-                        "OK – потвърди  •  Back – отказ",
+                        tr("OK – потвърди  •  Back – отказ"),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                         color = Palette.TextSecondary,
                         modifier = Modifier.padding(bottom = 4.dp)
@@ -167,12 +169,12 @@ fun ChannelPreviewCard(controller: AppController, compact: Boolean = false) {
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
                 verticalAlignment = Alignment.CenterVertically
             ) {
-                Tag("ПРЕГЛЕД", color = Palette.Cyan)
+                Tag(tr("ПРЕГЛЕД"), color = Palette.Cyan)
                 Tag(controller.activeEngineLabel(), color = Color.White.copy(alpha = 0.72f))
             }
             CircleIconButton(
                 icon = Icons.Rounded.Close,
-                contentDescription = "Спри прегледа",
+                contentDescription = tr("Спри прегледа"),
                 onClick = { controller.stopPreview() },
                 modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
                 size = 32.dp,
@@ -198,12 +200,12 @@ fun ChannelPreviewCard(controller: AppController, compact: Boolean = false) {
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Text(
-                            "Няма картина",
+                            tr("Няма картина"),
                             style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold, fontSize = 14.sp),
                             color = Color.White
                         )
                         Text(
-                            controller.playerError ?: "Потокът не можа да се възпроизведе.",
+                            controller.playerError ?: tr("Потокът не можа да се възпроизведе."),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.sp),
                             color = Palette.TextSecondary,
                             maxLines = 2,
@@ -223,7 +225,7 @@ fun ChannelPreviewCard(controller: AppController, compact: Boolean = false) {
                 )
                 Text(
                     controller.nowProgramme?.title?.takeIf { it.isNotBlank() }
-                        ?: (channel.group?.takeIf { it.isNotBlank() } ?: "На живо"),
+                        ?: (channel.group?.takeIf { it.isNotBlank() } ?: tr("На живо")),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                     color = Color.White.copy(alpha = 0.74f),
                     maxLines = 1,
@@ -237,13 +239,13 @@ fun ChannelPreviewCard(controller: AppController, compact: Boolean = false) {
             horizontalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             PrimaryPill(
-                text = "Гледай",
+                text = tr("Гледай"),
                 icon = Icons.Rounded.PlayArrow,
                 onClick = { controller.promotePreview(false) },
                 height = 38.dp
             )
             GhostPill(
-                text = "Цял екран",
+                text = tr("Цял екран"),
                 icon = Icons.Rounded.Fullscreen,
                 onClick = { controller.promotePreview(true) },
                 height = 38.dp
@@ -299,17 +301,17 @@ fun FullscreenChannelList(controller: AppController) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Column(Modifier.weight(1f)) {
                         Text(
-                            "НА ЖИВО",
+                            tr("НА ЖИВО"),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontSize = 10.sp),
                             color = Palette.Cyan
                         )
                         Text(
-                            "Канали",
+                            tr("Канали"),
                             style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = 28.sp, lineHeight = 34.sp),
                             color = Color.White
                         )
                         Text(
-                            "${all.size} канала  •  ${controller.activeEngineLabel()}  •  ${controller.activeProfile?.displayName() ?: "TVPlayerBG"}",
+                            trf("{0} канала  •  {1}  •  {2}", all.size, controller.activeEngineLabel(), controller.activeProfile?.displayName() ?: "TVPlayerBG"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = Palette.TextSecondary,
                             maxLines = 1,
@@ -318,7 +320,7 @@ fun FullscreenChannelList(controller: AppController) {
                     }
                     CircleIconButton(
                         icon = Icons.Rounded.Close,
-                        contentDescription = "Затвори списъка",
+                        contentDescription = tr("Затвори списъка"),
                         onClick = { controller.closeFullscreenChannels() },
                         size = 40.dp,
                         iconSize = 19.dp,
@@ -329,14 +331,14 @@ fun FullscreenChannelList(controller: AppController) {
                 Spacer(Modifier.height(12.dp))
                 LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp), contentPadding = PaddingValues(end = 8.dp)) {
                     item(key = "fs-cat-all") {
-                        CategoryChip("Всички", all.size, selectedCat == Category.ALL) {
+                        CategoryChip(tr("Всички"), all.size, selectedCat == Category.ALL) {
                             controller.fullscreenCategoryId = Category.ALL
                         }
                     }
                     val favCount = all.count { controller.favoriteKeys.contains(it.key()) }
                     if (favCount > 0) {
                         item(key = "fs-cat-fav") {
-                            CategoryChip("Любими", favCount, selectedCat == Category.FAVOURITES) {
+                            CategoryChip(tr("Любими"), favCount, selectedCat == Category.FAVOURITES) {
                                 controller.fullscreenCategoryId = Category.FAVOURITES
                             }
                         }
@@ -350,7 +352,7 @@ fun FullscreenChannelList(controller: AppController) {
                 Spacer(Modifier.height(10.dp))
                 if (list.isEmpty()) {
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
-                        Text("Няма канали в тази категория.", style = MaterialTheme.typography.bodyMedium, color = Palette.TextSecondary)
+                        Text(tr("Няма канали в тази категория."), style = MaterialTheme.typography.bodyMedium, color = Palette.TextSecondary)
                     }
                 } else {
                     LazyColumn(
@@ -376,7 +378,7 @@ fun FullscreenChannelList(controller: AppController) {
                     }
                 }
                 Text(
-                    "OK – гледай  •  CH+/CH− – канал  •  0–9 – номер  •  Back – затвори",
+                    tr("OK – гледай  •  CH+/CH− – канал  •  0–9 – номер  •  Back – затвори"),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.2.sp),
                     color = Palette.TextTertiary,
                     modifier = Modifier.padding(top = 6.dp)
@@ -448,7 +450,7 @@ private fun FullscreenChannelRow(
                 overflow = TextOverflow.Ellipsis
             )
             Text(
-                nowTitle?.takeIf { it.isNotBlank() } ?: (channel.group?.takeIf { it.isNotBlank() } ?: "На живо"),
+                nowTitle?.takeIf { it.isNotBlank() } ?: (channel.group?.takeIf { it.isNotBlank() } ?: tr("На живо")),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                 color = if (focused) Color.White.copy(alpha = 0.78f) else Palette.TextSecondary,
                 maxLines = 1,
@@ -466,7 +468,7 @@ private fun FullscreenChannelRow(
             ) {
                 Box(Modifier.size(6.dp).background(Palette.Green, CircleShape))
                 Text(
-                    "В ЕФИР",
+                    tr("В ЕФИР"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.6.sp),
                     color = Palette.Green
                 )
@@ -509,14 +511,14 @@ fun FullscreenGuideOverlay(controller: AppController) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "ПРОГРАМА",
+                        tr("ПРОГРАМА"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (compact) 9.sp else 11.sp),
                         color = Palette.Cyan
                     )
                     Spacer(Modifier.height(2.dp))
                     Row(verticalAlignment = Alignment.Bottom) {
                         Text(
-                            "ТВ гид",
+                            tr("ТВ гид"),
                             style = MaterialTheme.typography.headlineLarge.copy(
                                 fontWeight = FontWeight.Bold,
                                 fontSize = if (compact) 24.sp else 30.sp,
@@ -526,7 +528,7 @@ fun FullscreenGuideOverlay(controller: AppController) {
                         )
                         Spacer(Modifier.width(12.dp))
                         Text(
-                            text = "${channels.size} канала  •  $dayText" + (if (loading) "  •  зареждане на EPG…" else ""),
+                            text = trf("{0} канала  •  {1}", channels.size, dayText) + (if (loading) tr("  •  зареждане на EPG…") else ""),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = if (compact) 11.sp else 13.sp),
                             color = Palette.TextSecondary,
                             maxLines = 1,
@@ -551,7 +553,7 @@ fun FullscreenGuideOverlay(controller: AppController) {
                 Spacer(Modifier.width(8.dp))
                 CircleIconButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Затвори ТВ гида",
+                    contentDescription = tr("Затвори ТВ гида"),
                     onClick = { controller.closeFullscreenGuide() },
                     size = if (compact) 38.dp else 42.dp,
                     iconSize = 20.dp,
@@ -574,9 +576,9 @@ fun FullscreenGuideOverlay(controller: AppController) {
                             modifier = Modifier.size(40.dp)
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text("Зареждане на EPG гайда…", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(tr("Зареждане на EPG гайда…"), style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Spacer(Modifier.height(4.dp))
-                        Text("Изтегляме телевизионната програма от източника.", style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
+                        Text(tr("Изтегляме телевизионната програма от източника."), style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
                     }
                 }
                 !hasGuide -> {
@@ -587,10 +589,10 @@ fun FullscreenGuideOverlay(controller: AppController) {
                     ) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(40.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Няма зареден EPG гид", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(tr("Няма зареден EPG гид"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            error ?: "Добавете EPG URL към източника или в Настройки → Данни, за да виждате какво дават по всички канали.",
+                            error ?: tr("Добавете EPG URL към източника или в Настройки → Данни, за да виждате какво дават по всички канали."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.TextSecondary,
                             textAlign = TextAlign.Center,
@@ -599,13 +601,13 @@ fun FullscreenGuideOverlay(controller: AppController) {
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             PrimaryPill(
-                                text = if (loading) "Зарежда се…" else "Зареди EPG",
+                                text = if (loading) tr("Зарежда се…") else tr("Зареди EPG"),
                                 icon = Icons.Rounded.Refresh,
                                 onClick = { if (!loading) controller.refreshEpg() },
                                 height = 44.dp
                             )
                             GhostPill(
-                                text = "Настройки на EPG",
+                                text = tr("Настройки на EPG"),
                                 icon = Icons.Rounded.CalendarMonth,
                                 onClick = {
                                     controller.closeFullscreenGuide()
@@ -613,7 +615,7 @@ fun FullscreenGuideOverlay(controller: AppController) {
                                 },
                                 height = 44.dp
                             )
-                            GhostPill(text = "Затвори", icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenGuide() }, height = 44.dp)
+                            GhostPill(text = tr("Затвори"), icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenGuide() }, height = 44.dp)
                         }
                     }
                 }
@@ -672,13 +674,13 @@ fun FullscreenArchivePanel(controller: AppController) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
                     Text(
-                        "АРХИВ",
+                        tr("АРХИВ"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (compact) 9.sp else 11.sp),
                         color = Palette.Amber
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        "Записи от предаванията",
+                        tr("Записи от предаванията"),
                         style = MaterialTheme.typography.headlineLarge.copy(
                             fontWeight = FontWeight.Bold,
                             fontSize = if (compact) 24.sp else 30.sp,
@@ -688,7 +690,7 @@ fun FullscreenArchivePanel(controller: AppController) {
                     )
                     Spacer(Modifier.height(2.dp))
                     Text(
-                        text = "${channel?.safeName() ?: "Канал"}  •  ${programmes.size} записа в архива" + (if (loading) "  •  зареждане на EPG…" else ""),
+                        text = trf("{0}  •  {1} записа в архива", channel?.safeName() ?: tr("Канал"), programmes.size) + (if (loading) tr("  •  зареждане на EPG…") else ""),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = if (compact) 11.sp else 13.sp),
                         color = Palette.TextSecondary,
                         maxLines = 1,
@@ -696,12 +698,12 @@ fun FullscreenArchivePanel(controller: AppController) {
                     )
                 }
                 if (playing != null) {
-                    GhostPill(text = "На живо", icon = Icons.Rounded.LiveTv, onClick = { controller.returnToLive() }, height = 42.dp)
+                    GhostPill(text = tr("На живо"), icon = Icons.Rounded.LiveTv, onClick = { controller.returnToLive() }, height = 42.dp)
                     Spacer(Modifier.width(8.dp))
                 }
                 CircleIconButton(
                     icon = Icons.Rounded.Close,
-                    contentDescription = "Затвори архива",
+                    contentDescription = tr("Затвори архива"),
                     onClick = { controller.closeFullscreenArchive() },
                     size = if (compact) 38.dp else 42.dp,
                     iconSize = 20.dp,
@@ -724,9 +726,9 @@ fun FullscreenArchivePanel(controller: AppController) {
                             modifier = Modifier.size(40.dp)
                         )
                         Spacer(Modifier.height(12.dp))
-                        Text("Зареждане на EPG гайда…", style = MaterialTheme.typography.titleMedium, color = Color.White)
+                        Text(tr("Зареждане на EPG гайда…"), style = MaterialTheme.typography.titleMedium, color = Color.White)
                         Spacer(Modifier.height(4.dp))
-                        Text("Изтегляме телевизионната програма от източника.", style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
+                        Text(tr("Изтегляме телевизионната програма от източника."), style = MaterialTheme.typography.bodySmall, color = Palette.TextSecondary)
                     }
                 }
                 !hasGuide -> {
@@ -737,10 +739,10 @@ fun FullscreenArchivePanel(controller: AppController) {
                     ) {
                         Icon(Icons.Rounded.CalendarMonth, contentDescription = null, tint = Palette.Amber, modifier = Modifier.size(40.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Няма зареден EPG гид", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(tr("Няма зареден EPG гид"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            error ?: "За да избирате запис от архива, трябва да е заредена телевизионната програма (EPG) на канала.",
+                            error ?: tr("За да избирате запис от архива, трябва да е заредена телевизионната програма (EPG) на канала."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.TextSecondary,
                             textAlign = TextAlign.Center,
@@ -748,9 +750,9 @@ fun FullscreenArchivePanel(controller: AppController) {
                         )
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                            PrimaryPill(text = if (loading) "Зарежда се…" else "Зареди EPG", icon = Icons.Rounded.Refresh, onClick = { if (!loading) controller.refreshEpg() }, height = 44.dp)
+                            PrimaryPill(text = if (loading) tr("Зарежда се…") else tr("Зареди EPG"), icon = Icons.Rounded.Refresh, onClick = { if (!loading) controller.refreshEpg() }, height = 44.dp)
                             GhostPill(
-                                text = "Настройки на EPG",
+                                text = tr("Настройки на EPG"),
                                 icon = Icons.Rounded.CalendarMonth,
                                 onClick = {
                                     controller.closeFullscreenArchive()
@@ -758,7 +760,7 @@ fun FullscreenArchivePanel(controller: AppController) {
                                 },
                                 height = 44.dp
                             )
-                            GhostPill(text = "Затвори", icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenArchive() }, height = 44.dp)
+                            GhostPill(text = tr("Затвори"), icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenArchive() }, height = 44.dp)
                         }
                     }
                 }
@@ -770,10 +772,10 @@ fun FullscreenArchivePanel(controller: AppController) {
                     ) {
                         Icon(Icons.Rounded.LiveTv, contentDescription = null, tint = Palette.Amber, modifier = Modifier.size(40.dp))
                         Spacer(Modifier.height(12.dp))
-                        Text("Няма налични записи", style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                        Text(tr("Няма налични записи"), style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "За този канал няма излъчени предавания в архивния прозорец на сървъра (или EPG няма програма за тях).",
+                            tr("За този канал няма излъчени предавания в архивния прозорец на сървъра (или EPG няма програма за тях)."),
                             style = MaterialTheme.typography.bodyMedium,
                             color = Palette.TextSecondary,
                             textAlign = TextAlign.Center,
@@ -782,9 +784,9 @@ fun FullscreenArchivePanel(controller: AppController) {
                         Spacer(Modifier.height(16.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
                             if (playing != null) {
-                                PrimaryPill(text = "На живо", icon = Icons.Rounded.LiveTv, onClick = { controller.returnToLive() }, height = 44.dp)
+                                PrimaryPill(text = tr("На живо"), icon = Icons.Rounded.LiveTv, onClick = { controller.returnToLive() }, height = 44.dp)
                             }
-                            GhostPill(text = "Затвори", icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenArchive() }, height = 44.dp)
+                            GhostPill(text = tr("Затвори"), icon = Icons.Rounded.Close, onClick = { controller.closeFullscreenArchive() }, height = 44.dp)
                         }
                     }
                 }
@@ -807,7 +809,7 @@ fun FullscreenArchivePanel(controller: AppController) {
                 }
             }
             Text(
-                "OK – пусни записа  •  Back – затвори  •  ▲▼ – избор",
+                tr("OK – пусни записа  •  Back – затвори  •  ▲▼ – избор"),
                 style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp, letterSpacing = 0.2.sp),
                 color = Palette.TextTertiary,
                 modifier = Modifier.padding(top = 6.dp)
@@ -865,7 +867,7 @@ private fun ArchiveProgrammeRow(
         Spacer(Modifier.width(14.dp))
         Column(Modifier.weight(1f)) {
             Text(
-                programme.title?.takeIf { it.isNotBlank() } ?: "Без заглавие",
+                programme.title?.takeIf { it.isNotBlank() } ?: tr("Без заглавие"),
                 style = MaterialTheme.typography.titleMedium.copy(fontSize = 16.sp, fontWeight = FontWeight.SemiBold),
                 color = Color.White,
                 maxLines = 1,
@@ -883,7 +885,7 @@ private fun ArchiveProgrammeRow(
         }
         Spacer(Modifier.width(12.dp))
         if (isPlaying) {
-            Tag("ГЛЕДА СЕ", color = Palette.Amber)
+            Tag(tr("ГЛЕДА СЕ"), color = Palette.Amber)
         } else {
             Row(
                 modifier = Modifier
@@ -895,7 +897,7 @@ private fun ArchiveProgrammeRow(
             ) {
                 Icon(Icons.Rounded.PlayArrow, contentDescription = null, tint = if (focused) Color(0xFF08080C) else Color.White, modifier = Modifier.size(17.dp))
                 Text(
-                    "Гледай",
+                    tr("Гледай"),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 13.sp),
                     color = if (focused) Color(0xFF08080C) else Color.White,
                     maxLines = 1

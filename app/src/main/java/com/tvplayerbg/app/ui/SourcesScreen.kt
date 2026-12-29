@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import android.content.Context
 import android.content.pm.PackageManager
 import android.content.res.Configuration
@@ -131,18 +133,18 @@ private fun readPickedM3u(context: Context, uri: Uri): PickedM3u {
         var text = String(bytes, Charsets.UTF_8)
         if (text.startsWith("\uFEFF")) text = text.substring(1)
         if (!text.trimStart().startsWith("#EXTM3U") && !text.contains("#EXTINF")) {
-            return PickedM3u(error = "Файлът не изглежда да е M3U плейлист (липсва #EXTM3U или #EXTINF).")
+            return PickedM3u(error = tr("Файлът не изглежда да е M3U плейлист (липсва #EXTM3U или #EXTINF)."))
         }
         PickedM3u(text = text, name = displayName, size = bytes.size.toLong())
     } catch (e: Exception) {
         PickedM3u(
             error = when (e.message) {
-                "too_large" -> "Файлът е твърде голям (максимум 32 MB)."
-                else -> "Файлът не можа да бъде прочетен. Опитайте с друг файл."
+                "too_large" -> tr("Файлът е твърде голям (максимум 32 MB).")
+                else -> tr("Файлът не можа да бъде прочетен. Опитайте с друг файл.")
             }
         )
     } catch (e: OutOfMemoryError) {
-        PickedM3u(error = "Файлът е твърде голям за това устройство.")
+        PickedM3u(error = tr("Файлът е твърде голям за това устройство."))
     }
 }
 
@@ -173,12 +175,12 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
                 item(key = "sources-header") {
                     Row(verticalAlignment = Alignment.Bottom) {
                         Column(Modifier.weight(1f)) {
-                            Text("ИЗТОЧНИЦИ", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (phone) 10.sp else 11.sp), color = Color(0xFF3DE0B0))
+                            Text(tr("ИЗТОЧНИЦИ"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (phone) 10.sp else 11.sp), color = Color(0xFF3DE0B0))
                             Spacer(Modifier.height(5.dp))
-                            Text("Вашите източници", style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 27.sp else 36.sp, lineHeight = if (phone) 32.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
+                            Text(tr("Вашите източници"), style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 27.sp else 36.sp, lineHeight = if (phone) 32.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
                             Spacer(Modifier.height(4.dp))
                             Text(
-                                "Плейлисти, MAG портали и Xtream Codes акаунти на едно място",
+                                tr("Плейлисти, MAG портали и Xtream Codes акаунти на едно място"),
                                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (phone) 12.5.sp else 14.sp),
                                 color = Palette.TextSecondary,
                                 maxLines = 2,
@@ -187,7 +189,7 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
                         }
                         if (!phone) {
                             Spacer(Modifier.width(16.dp))
-                            PrimaryPill("Добави източник", Icons.Rounded.Add, { controller.openAddSource(Profile.TYPE_M3U) }, height = 46.dp)
+                            PrimaryPill(tr("Добави източник"), Icons.Rounded.Add, { controller.openAddSource(Profile.TYPE_M3U) }, height = 46.dp)
                         }
                     }
                     Spacer(Modifier.height(if (phone) 16.dp else 22.dp))
@@ -207,10 +209,10 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
                                     Icon(Icons.Rounded.Dns, contentDescription = null, tint = Color(0xFF3DE0B0), modifier = Modifier.size(30.dp))
                                 }
                                 Spacer(Modifier.height(14.dp))
-                                Text("Още няма добавени източници", style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp), color = Color.White)
+                                Text(tr("Още няма добавени източници"), style = MaterialTheme.typography.headlineSmall.copy(fontSize = 20.sp), color = Color.White)
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "Изберете тип по-долу и свържете своя плейлист или портал. Всичко остава само на това устройство.",
+                                    tr("Изберете тип по-долу и свържете своя плейлист или портал. Всичко остава само на това устройство."),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = Palette.TextSecondary,
                                     modifier = Modifier.widthIn(max = 520.dp)
@@ -228,7 +230,7 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
                             onUse = { controller.useProfile(p) },
                             onRefresh = {
                                 controller.refreshChannels(true)
-                                controller.showToast("Обновяване на източника…")
+                                controller.showToast(tr("Обновяване на източника…"))
                             },
                             onEdit = { controller.openEditSource(p) },
                             onDelete = { deleteCandidate = p },
@@ -241,7 +243,7 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
                 item(key = "sources-add") {
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Text(
-                            "ДОБАВИ НОВ ИЗТОЧНИК",
+                            tr("ДОБАВИ НОВ ИЗТОЧНИК"),
                             style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.6.sp, fontSize = 11.sp),
                             color = Palette.TextSecondary
                         )
@@ -273,7 +275,7 @@ fun SourcesScreen(controller: AppController, wide: Boolean, modifier: Modifier =
             onConfirm = {
                 deleteCandidate = null
                 controller.deleteProfile(profile)
-                controller.showToast("Източникът е изтрит")
+                controller.showToast(tr("Източникът е изтрит"))
             }
         )
     }
@@ -344,7 +346,7 @@ private fun ProfileCard(
                         horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         Box(Modifier.size(5.dp).background(Palette.Green, CircleShape))
-                        Text("АКТИВЕН", style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.7.sp), color = Palette.Green)
+                        Text(tr("АКТИВЕН"), style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 9.sp, letterSpacing = 0.7.sp), color = Palette.Green)
                     }
                 }
                 
@@ -360,7 +362,7 @@ private fun ProfileCard(
             if (active && channelCount != null) {
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "$channelCount канала в активния източник",
+                    text = trf("{0} канала в активния източник", channelCount),
                     style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp, fontWeight = FontWeight.Medium),
                     color = accent
                 )
@@ -369,21 +371,21 @@ private fun ProfileCard(
         Spacer(Modifier.width(12.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             if (!active) {
-                GhostPill("Използвай", Icons.Rounded.CheckCircle, onUse, height = 40.dp)
+                GhostPill(tr("Използвай"), Icons.Rounded.CheckCircle, onUse, height = 40.dp)
             } else {
-                GhostPill("Обнови", Icons.Rounded.Refresh, onRefresh, height = 40.dp)
+                GhostPill(tr("Обнови"), Icons.Rounded.Refresh, onRefresh, height = 40.dp)
             }
-            CircleIconButton(Icons.Rounded.Edit, "Редактирай", onEdit, size = 40.dp, iconSize = 18.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
-            CircleIconButton(Icons.Rounded.Delete, "Изтрий", onDelete, size = 40.dp, iconSize = 18.dp, tint = Color(0xFFFF8A92), background = Color(0xFF121218), borderColor = Palette.Stroke)
+            CircleIconButton(Icons.Rounded.Edit, tr("Редактирай"), onEdit, size = 40.dp, iconSize = 18.dp, background = Color(0xFF121218), borderColor = Palette.Stroke)
+            CircleIconButton(Icons.Rounded.Delete, tr("Изтрий"), onDelete, size = 40.dp, iconSize = 18.dp, tint = Color(0xFFFF8A92), background = Color(0xFF121218), borderColor = Palette.Stroke)
         }
     }
 }
 
 private fun profileSummary(p: Profile): String {
     return when {
-        p.isM3u() && !p.localPlaylist.isNullOrBlank() -> "M3U файл от устройството  •  ${p.localPlaylistName?.ifBlank { "playlist.m3u" } ?: "playlist.m3u"}"
-        p.isM3u() && p.url.isNullOrBlank() && !p.playlistText.isNullOrBlank() -> "Поставен M3U текст  •  ${p.playlistText!!.lineSequence().count { it.trim().startsWith("#EXTINF") }} канала"
-        p.isXtream() -> "${hostOf(p.url)}  •  потребител ${p.username.orEmpty().ifBlank { "—" }}"
+        p.isM3u() && !p.localPlaylist.isNullOrBlank() -> trf("M3U файл от устройството  •  {0}", p.localPlaylistName?.ifBlank { "playlist.m3u" } ?: "playlist.m3u")
+        p.isM3u() && p.url.isNullOrBlank() && !p.playlistText.isNullOrBlank() -> trf("Поставен M3U текст  •  {0} канала", p.playlistText!!.lineSequence().count { it.trim().startsWith("#EXTINF") })
+        p.isXtream() -> trf("{0}  •  потребител {1}", hostOf(p.url), p.username.orEmpty().ifBlank { "—" })
         p.isStalker() -> "${hostOf(p.url)}  •  MAC ${maskMac(p.mac)}"
         else -> hostOf(p.url)
     }
@@ -436,16 +438,16 @@ private fun DeleteSourceDialog(profile: Profile, onDismiss: () -> Unit, onConfir
                         Icon(Icons.Rounded.Delete, contentDescription = null, tint = Palette.Live, modifier = Modifier.size(26.dp))
                     }
                     Spacer(Modifier.height(16.dp))
-                    Text("Изтриване на източник?", style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp), color = Color.White)
+                    Text(tr("Изтриване на източник?"), style = MaterialTheme.typography.headlineSmall.copy(fontWeight = FontWeight.Bold, fontSize = 22.sp), color = Color.White)
                     Spacer(Modifier.height(8.dp))
                     Text(
-                        "„${profile.displayName()}“ и неговият кеш ще бъдат премахнати от устройството. Любимите канали и историята за този източник също се изтриват.",
+                        trf("„{0}“ и неговият кеш ще бъдат премахнати от устройството. Любимите канали и историята за този източник също се изтриват.", profile.displayName()),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Palette.TextSecondary
                     )
                     Spacer(Modifier.height(22.dp))
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End)) {
-                        GhostPill("Отказ", null, onDismiss, height = 44.dp)
+                        GhostPill(tr("Отказ"), null, onDismiss, height = 44.dp)
                         Row(
                             modifier = Modifier
                                 .height(44.dp)
@@ -457,7 +459,7 @@ private fun DeleteSourceDialog(profile: Profile, onDismiss: () -> Unit, onConfir
                             horizontalArrangement = Arrangement.spacedBy(7.dp)
                         ) {
                             Icon(Icons.Rounded.Delete, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
-                            Text("Изтрий", style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
+                            Text(tr("Изтрий"), style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold), color = Color.White)
                         }
                     }
                 }
@@ -529,7 +531,7 @@ fun AddSourceDialog(controller: AppController) {
             val picked = withContext(Dispatchers.IO) { StorageAccess.importEpgFile(context, uri, null, null) }
             if (picked.first != null) {
                 epgUrl = picked.first!!
-                epgPickedName = "EPG файл от устройството"
+                epgPickedName = tr("EPG файл от устройството")
                 epgError = null
                 formError = null
             } else {
@@ -606,19 +608,19 @@ fun AddSourceDialog(controller: AppController) {
                     Spacer(Modifier.width(13.dp))
                     Column(Modifier.weight(1f)) {
                         Text(
-                            if (editing == null) "Добави източник" else "Редактирай източник",
+                            if (editing == null) tr("Добави източник") else tr("Редактирай източник"),
                             style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 21.sp else 24.sp),
                             color = Color.White
                         )
                         Text(
-                            "Свържете своя IPTV източник и гледайте веднага",
+                            tr("Свържете своя IPTV източник и гледайте веднага"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp),
                             color = Palette.TextSecondary
                         )
                     }
                     CircleIconButton(
                         icon = Icons.Rounded.Close,
-                        contentDescription = "Затвори",
+                        contentDescription = tr("Затвори"),
                         onClick = { controller.closeAddSource() },
                         size = 40.dp,
                         iconSize = 19.dp,
@@ -631,21 +633,21 @@ fun AddSourceDialog(controller: AppController) {
 
                 // Type tabs.
                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                    SourceTypeTab("M3U", "Плейлист", Icons.Rounded.LiveTv, Palette.Cyan, type == Profile.TYPE_M3U, enabled = !busy, compact = phone) { type = Profile.TYPE_M3U; formError = null; fileError = null }
-                    SourceTypeTab("MAG", "Портал", Icons.Rounded.LiveTv, Color(0xFF3DE0B0), type == Profile.TYPE_STALKER, enabled = !busy, compact = phone) { type = Profile.TYPE_STALKER; formError = null; fileError = null }
-                    SourceTypeTab("Xtream", "Акаунт", Icons.Rounded.Dns, Color(0xFFB18CFF), type == Profile.TYPE_XTREAM, enabled = !busy, compact = phone) { type = Profile.TYPE_XTREAM; formError = null; fileError = null }
+                    SourceTypeTab("M3U", tr("Плейлист"), Icons.Rounded.LiveTv, Palette.Cyan, type == Profile.TYPE_M3U, enabled = !busy, compact = phone) { type = Profile.TYPE_M3U; formError = null; fileError = null }
+                    SourceTypeTab("MAG", tr("Портал"), Icons.Rounded.LiveTv, Color(0xFF3DE0B0), type == Profile.TYPE_STALKER, enabled = !busy, compact = phone) { type = Profile.TYPE_STALKER; formError = null; fileError = null }
+                    SourceTypeTab("Xtream", tr("Акаунт"), Icons.Rounded.Dns, Color(0xFFB18CFF), type == Profile.TYPE_XTREAM, enabled = !busy, compact = phone) { type = Profile.TYPE_XTREAM; formError = null; fileError = null }
                 }
                 Spacer(Modifier.height(18.dp))
 
                 // Form fields.
                 ArcField(
-                    label = "Име (по избор)",
+                    label = tr("Име (по избор)"),
                     value = name,
                     onValueChange = { name = it },
                     placeholder = when (type) {
-                        Profile.TYPE_M3U -> "Например: Български плейлист"
-                        Profile.TYPE_XTREAM -> "Например: Моят Xtream акаунт"
-                        else -> "Например: Домашен MAG портал"
+                        Profile.TYPE_M3U -> tr("Например: Български плейлист")
+                        Profile.TYPE_XTREAM -> tr("Например: Моят Xtream акаунт")
+                        else -> tr("Например: Домашен MAG портал")
                     },
                     enabled = !busy,
                     modifier = Modifier.fillMaxWidth()
@@ -675,7 +677,7 @@ fun AddSourceDialog(controller: AppController) {
                                 Spacer(Modifier.width(12.dp))
                                 Column(Modifier.weight(1f)) {
                                     Text(
-                                        "M3U ФАЙЛ ОТ УСТРОЙСТВОТО",
+                                        tr("M3U ФАЙЛ ОТ УСТРОЙСТВОТО"),
                                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 0.9.sp, fontSize = 10.sp),
                                         color = Palette.Cyan
                                     )
@@ -688,7 +690,7 @@ fun AddSourceDialog(controller: AppController) {
                                         overflow = TextOverflow.Ellipsis
                                     )
                                     Text(
-                                        "${formatFileSize(pickedFileSize)}  •  ${pickedFileText.lineSequence().count { it.trim().startsWith("#EXTINF") }} канала",
+                                        trf("{0}  •  {1} канала", formatFileSize(pickedFileSize), pickedFileText.lineSequence().count { it.trim().startsWith("#EXTINF") }),
                                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                                         color = Palette.TextSecondary,
                                         maxLines = 1
@@ -697,14 +699,14 @@ fun AddSourceDialog(controller: AppController) {
                                 Spacer(Modifier.width(10.dp))
                                 Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
                                     GhostPill(
-                                        "Смени",
+                                        tr("Смени"),
                                         Icons.Rounded.FolderOpen,
                                         { openFilePicker() },
                                         height = 38.dp
                                     )
                                     CircleIconButton(
                                         Icons.Rounded.Close,
-                                        "Премахни файла",
+                                        tr("Премахни файла"),
                                         {
                                             pickedFileText = ""
                                             pickedFileName = null
@@ -721,13 +723,13 @@ fun AddSourceDialog(controller: AppController) {
                             }
                             Spacer(Modifier.height(6.dp))
                             Text(
-                                "Файлът се използва вместо URL. Можете да го смените или премахнете по всяко време.",
+                                tr("Файлът се използва вместо URL. Можете да го смените или премахнете по всяко време."),
                                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                                 color = Palette.TextTertiary
                             )
                         } else {
                             ArcField(
-                                label = "URL на плейлиста",
+                                label = tr("URL на плейлиста"),
                                 value = url,
                                 onValueChange = { url = it },
                                 placeholder = "https://example.com/playlist.m3u8",
@@ -738,7 +740,7 @@ fun AddSourceDialog(controller: AppController) {
                             Spacer(Modifier.height(12.dp))
                             Column {
                                 GhostPill(
-                                    "Избери M3U файл от устройството",
+                                    tr("Избери M3U файл от устройството"),
                                     Icons.Rounded.FolderOpen,
                                     { openFilePicker() },
                                     height = 44.dp,
@@ -746,7 +748,7 @@ fun AddSourceDialog(controller: AppController) {
                                 )
                                 Spacer(Modifier.height(6.dp))
                                 Text(
-                                    "Файлът се използва вместо URL. Можете също да поставите съдържанието ръчно по-долу.",
+                                    tr("Файлът се използва вместо URL. Можете също да поставите съдържанието ръчно по-долу."),
                                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                                     color = Palette.TextTertiary
                                 )
@@ -760,10 +762,10 @@ fun AddSourceDialog(controller: AppController) {
                             }
                             Spacer(Modifier.height(12.dp))
                             ArcField(
-                                label = "M3U текст (по избор)",
+                                label = tr("M3U текст (по избор)"),
                                 value = playlistText,
                                 onValueChange = { playlistText = it },
-                                placeholder = "#EXTM3U\n#EXTINF:-1 tvg-logo=\"https://…\",Канал",
+                                placeholder = tr("#EXTM3U\n#EXTINF:-1 tvg-logo=\"https://…\",Канал"),
                                 enabled = !busy,
                                 singleLine = false,
                                 minLines = 3,
@@ -775,7 +777,7 @@ fun AddSourceDialog(controller: AppController) {
                             epgUrl = epgUrl,
                             onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            placeholder = "https://example.com/epg.xml или .xml.gz",
+                            placeholder = tr("https://example.com/epg.xml или .xml.gz"),
                             epgPickedName = epgPickedName,
                             epgError = epgError,
                             onPickEpgFile = { openEpgPicker() },
@@ -794,7 +796,7 @@ fun AddSourceDialog(controller: AppController) {
                         )
                         Spacer(Modifier.height(14.dp))
                         ArcField(
-                            label = "MAC адрес",
+                            label = tr("MAC адрес"),
                             value = mac,
                             onValueChange = { mac = it.uppercase() },
                             placeholder = "00:1A:79:XX:XX:XX",
@@ -803,7 +805,7 @@ fun AddSourceDialog(controller: AppController) {
                         )
                         Spacer(Modifier.height(6.dp))
                         Text(
-                            "Използвайте MAC адреса, който е регистриран във вашия MAG портал.",
+                            tr("Използвайте MAC адреса, който е регистриран във вашия MAG портал."),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                             color = Palette.TextTertiary
                         )
@@ -812,7 +814,7 @@ fun AddSourceDialog(controller: AppController) {
                             epgUrl = epgUrl,
                             onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            placeholder = "Оставете празно за EPG от портала или глобалния гид",
+                            placeholder = tr("Оставете празно за EPG от портала или глобалния гид"),
                             epgPickedName = epgPickedName,
                             epgError = epgError,
                             onPickEpgFile = { openEpgPicker() },
@@ -821,7 +823,7 @@ fun AddSourceDialog(controller: AppController) {
                     }
                     else -> {
                         ArcField(
-                            label = "Сървър (URL)",
+                            label = tr("Сървър (URL)"),
                             value = url,
                             onValueChange = { url = it },
                             placeholder = "http://server.example.com:8080",
@@ -832,18 +834,18 @@ fun AddSourceDialog(controller: AppController) {
                         Spacer(Modifier.height(14.dp))
                         Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
                             ArcField(
-                                label = "Потребителско име",
+                                label = tr("Потребителско име"),
                                 value = username,
                                 onValueChange = { username = it },
-                                placeholder = "Потребител",
+                                placeholder = tr("Потребител"),
                                 enabled = !busy,
                                 modifier = Modifier.weight(1f)
                             )
                             ArcField(
-                                label = "Парола",
+                                label = tr("Парола"),
                                 value = password,
                                 onValueChange = { password = it },
-                                placeholder = "Парола",
+                                placeholder = tr("Парола"),
                                 enabled = !busy,
                                 password = true,
                                 imeAction = ImeAction.Done,
@@ -855,7 +857,7 @@ fun AddSourceDialog(controller: AppController) {
                             epgUrl = epgUrl,
                             onEpgUrlChange = { epgUrl = it },
                             enabled = !busy,
-                            placeholder = "Оставете празно за EPG от Xtream сървъра",
+                            placeholder = tr("Оставете празно за EPG от Xtream сървъра"),
                             epgPickedName = epgPickedName,
                             epgError = epgError,
                             onPickEpgFile = { openEpgPicker() },
@@ -884,7 +886,7 @@ fun AddSourceDialog(controller: AppController) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Icon(Icons.Rounded.CheckCircle, contentDescription = null, tint = Palette.Green.copy(alpha = 0.85f), modifier = Modifier.size(15.dp))
                     Text(
-                        "Връзката се осъществява директно от вашето устройство. Данните се пазят само на него.",
+                        tr("Връзката се осъществява директно от вашето устройство. Данните се пазят само на него."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                         color = Palette.TextTertiary
                     )
@@ -892,10 +894,10 @@ fun AddSourceDialog(controller: AppController) {
                 Spacer(Modifier.height(18.dp))
 
                 Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.End), verticalAlignment = Alignment.CenterVertically) {
-                    GhostPill("Отказ", null, { controller.closeAddSource() }, height = 46.dp, tint = if (busy) Palette.TextTertiary else Color.White)
+                    GhostPill(tr("Отказ"), null, { controller.closeAddSource() }, height = 46.dp, tint = if (busy) Palette.TextTertiary else Color.White)
                     ConnectButton(
                         busy = busy,
-                        label = if (editing == null) "Свържи и запази" else if (editing.id == controller.activeProfile?.id) "Запази и свържи" else "Запази промените",
+                        label = if (editing == null) tr("Свържи и запази") else if (editing.id == controller.activeProfile?.id) tr("Запази и свържи") else tr("Запази промените"),
                         onClick = {
                             val problem = validateSource(type, url, playlistText, mac, username, password, epgUrl, pickedFileText)
                             if (problem != null) {
@@ -911,9 +913,9 @@ fun AddSourceDialog(controller: AppController) {
                                 if (ok) {
                                     controller.closeAddSource()
                                     controller.selectTab(AppTab.HOME)
-                                    controller.showToast(if (makeActive) "Източникът е свързан успешно" else "Промените са запазени")
+                                    controller.showToast(if (makeActive) tr("Източникът е свързан успешно") else tr("Промените са запазени"))
                                 } else {
-                                    formError = error ?: "Източникът не можа да бъде свързан."
+                                    formError = error ?: tr("Източникът не можа да бъде свързан.")
                                     controller.sourceConnecting = false
                                 }
                             }
@@ -940,7 +942,7 @@ fun AddSourceDialog(controller: AppController) {
         // Built-in file browser in EPG mode (local XMLTV .xml / .xml.gz file).
         if (showEpgPicker) {
             LocalFilePicker(
-                title = "Избери EPG файл",
+                title = tr("Избери EPG файл"),
                 kind = "epg",
                 onDismiss = { showEpgPicker = false },
                 onPicked = { _, _, _ -> },
@@ -1025,7 +1027,7 @@ private fun EpgUrlField(
 ) {
     Column(modifier) {
         ArcField(
-            label = "EPG гид (URL или локален файл, по избор)",
+            label = tr("EPG гид (URL или локален файл, по избор)"),
             value = epgUrl,
             onValueChange = onEpgUrlChange,
             placeholder = placeholder,
@@ -1036,7 +1038,7 @@ private fun EpgUrlField(
         Spacer(Modifier.height(8.dp))
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             GhostPill(
-                "Избери EPG файл от устройството",
+                tr("Избери EPG файл от устройството"),
                 Icons.Rounded.CalendarMonth,
                 onPickEpgFile,
                 height = 40.dp,
@@ -1195,7 +1197,7 @@ fun ArcField(
                             ) {
                                 Icon(
                                     imageVector = if (reveal) Icons.Rounded.VisibilityOff else Icons.Rounded.Visibility,
-                                    contentDescription = if (reveal) "Скрий паролата" else "Покажи паролата",
+                                    contentDescription = if (reveal) tr("Скрий паролата") else tr("Покажи паролата"),
                                     tint = Palette.TextSecondary,
                                     modifier = Modifier.size(18.dp)
                                 )
@@ -1243,7 +1245,7 @@ private fun ConnectButton(busy: Boolean, label: String, onClick: () -> Unit) {
             CircularProgressIndicator(modifier = Modifier.size(18.dp), color = Color(0xFF08080C), strokeWidth = 2.2.dp, trackColor = Color.Black.copy(alpha = 0.12f))
         }
         Text(
-            text = if (busy) "Свързване…" else label,
+            text = if (busy) tr("Свързване…") else label,
             style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 15.sp),
             color = Color(0xFF08080C),
             maxLines = 1
@@ -1270,33 +1272,33 @@ private fun formatFileSize(bytes: Long): String {
 private fun validateSource(type: String, url: String, text: String, mac: String, user: String, pass: String, epgUrl: String = "", fileText: String = ""): String? {
     val epg = epgUrl.trim()
     if (epg.isNotEmpty() && !Regex("^(https?|file)://", RegexOption.IGNORE_CASE).containsMatchIn(epg)) {
-        return "EPG адресът трябва да започва с http://, https:// или file:// (или го оставете празно)."
+        return tr("EPG адресът трябва да започва с http://, https:// или file:// (или го оставете празно).")
     }
     return when (type) {
         Profile.TYPE_M3U -> {
             val hasText = text.trim().isNotEmpty() || fileText.isNotBlank()
             val hasUrl = url.trim().isNotEmpty()
             when {
-                !hasText && !hasUrl -> "Въведете URL, изберете M3U файл от устройството или поставете M3U съдържание."
+                !hasText && !hasUrl -> tr("Въведете URL, изберете M3U файл от устройството или поставете M3U съдържание.")
                 !hasText && !(url.trim().startsWith("http://", true) || url.trim().startsWith("https://", true)) ->
-                    "URL адресът трябва да започва с http:// или https://."
+                    tr("URL адресът трябва да започва с http:// или https://.")
                 else -> null
             }
         }
         Profile.TYPE_STALKER -> {
             val macClean = mac.trim()
             when {
-                url.trim().isEmpty() -> "Въведете Portal URL адреса на MAG портала."
+                url.trim().isEmpty() -> tr("Въведете Portal URL адреса на MAG портала.")
                 !Regex("^([0-9A-Fa-f]{2}:){5}[0-9A-Fa-f]{2}$").matches(macClean) ->
-                    "MAC адресът трябва да е във формат 00:1A:79:XX:XX:XX."
+                    tr("MAC адресът трябва да е във формат 00:1A:79:XX:XX:XX.")
                 else -> null
             }
         }
         else -> {
             when {
-                url.trim().isEmpty() -> "Въведете адреса на Xtream сървъра."
-                user.trim().isEmpty() -> "Въведете потребителското име за Xtream акаунта."
-                pass.isEmpty() -> "Въведете паролата за Xtream акаунта."
+                url.trim().isEmpty() -> tr("Въведете адреса на Xtream сървъра.")
+                user.trim().isEmpty() -> tr("Въведете потребителското име за Xtream акаунта.")
+                pass.isEmpty() -> tr("Въведете паролата за Xtream акаунта.")
                 else -> null
             }
         }

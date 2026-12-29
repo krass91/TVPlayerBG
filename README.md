@@ -1,38 +1,52 @@
 # TVPlayerBG 📺
 
-**Модерен IPTV плейър за Android TV, таблет и телефон** — красив интерфейс, жива картина вградена направо в началния екран, 4K канали с картина и звук, многоканален ТВ гид и архив за връщане на предавания.
+**🇧🇬 Български** · [🇬🇧 English ↓](#-english)
 
-> 📦 **Готови APK за инсталиране** (Android 7.0+, arm64-v8a / armeabi-v7a / x86_64, ~71 MB):
+**Модерен IPTV плейър за Android TV, Amazon Fire TV Stick, таблет и телефон** — на **български и английски език**, с красив интерфейс, жива картина, вградена направо в началния екран, 4K канали с картина и звук, многоканален ТВ гид, архив за връщане на предавания и запис (DVR).
+
+> 📦 **Готови APK за инсталиране** (Android 7.0+, arm64-v8a / armeabi-v7a / x86_64, ~74 MB):
 >
 > | APK | За какво |
 > |---|---|
-> | [TVPlayerBG-1.5.1.apk](TVPlayerBG-1.5.1.apk) | **За Android TV** — стабилната версия, която се използва на Android TV (без промените за Fire TV Stick). |
-> | [TVPlayerBG-1.5.3.apk](TVPlayerBG-1.5.3.apk) | **За Amazon Fire TV Stick** — всички функции + поправките за Fire TV: вграден файлов браузър, достъп до файлове, управление с дистанционното без автоматична клавиатура, EPG от локален файл, **запис (DVR) на текущото предаване**. |
+> | **[TVPlayerBG-1.6.0.apk](TVPlayerBG-1.6.0.apk)** | **За всички устройства — Android TV, Amazon Fire TV Stick, таблет и телефон.** Нов: избор на език **Български / English**; включва всички поправки за Fire TV, EPG от локален файл и DVR запис. |
+> | [TVPlayerBG-1.5.1.apk](TVPlayerBG-1.5.1.apk) | Стара версия — само на български (Android TV). |
+> | [TVPlayerBG-1.5.3.apk](TVPlayerBG-1.5.3.apk) | Стара версия — само на български (Amazon Fire TV Stick). |
 >
 > 🖼️ **Рекламни и чисти снимки:** папка [screenshots/](screenshots/)
 >
-> 📄 Пълна техническа документация: [docs/README_FULL.md](docs/README_FULL.md) · Рекламен текст: [docs/PROMO_TEXT.md](docs/PROMO_TEXT.md)
+> 📄 Пълна техническа документация: [docs/README_FULL.md](docs/README_FULL.md) · Рекламен текст: [docs/PROMO_TEXT.md](docs/PROMO_TEXT.md) · **English description:** [English](#-english)
 
 ![TVPlayerBG — модерен IPTV плейър за България](screenshots/promo_00_cover.png)
 
 ---
 
-## 🆕 Новини във версия 1.5.3 (за Amazon Fire TV Stick)
+## 📲 Сваляне през Downloader (Fire TV / Android TV)
 
-> ℹ️ **Двете версии в репото:**
-> - **Android TV** → `TVPlayerBG-1.5.1.apk` (стабилната версия за Android TV)
-> - **Amazon Fire TV Stick** → `TVPlayerBG-1.5.3.apk`
+Инсталирайте **Downloader** (by AFTVnews) от Amazon Appstore / Google Play, отворете полето за URL и въведете адреса:
 
-- **Дистанционното вече не отваря клавиатурата на всяко поле.** На TV/Fire TV текстовите полета са обикновени карти за навигация с D-pad — натискате **OK върху полето, за да започнете да пишете** (тогава се показва клавиатурата); с Back/Готово се връщате към полето. Преди клавиатурата изскачаше автоматично при фокус и пречеше на навигацията с дистанционното.
-- **EPG гид от локален файл:** EPG полето (при добавяне/редакция на източник и в **Настройки → Данни**) вече има бутон **„Избери EPG файл от устройството“** — работи с `.xml` / `.xml.gz` (системен избор или вградения файлов браузър на Fire TV).
-- **Запис (DVR) на текущото предаване:** на цял екран има бутон **„Запис“** — записва живия поток на устройството като `.ts` файл (HLS сегменти или MPEG-TS), показва индикатор **„● ЗАПИС 00:12“**, а „Спри записа“ запазва файла. Списъкът със записи е в **Настройки → Данни → „Записи (DVR)“**, откъдето всеки запис може да се пусне (с прогрес, −10/+10 сек, пауза) или изтрие.
-- Включва и поправките от 1.5.2 (вграден файлов браузър без срив, разрешения и достъп до файлове, |<< / >>| на дистанционното, по-бавно превключване на прегледа).
+| Какво | URL за Downloader |
+|---|---|
+| **APK (приложение)** | `https://github.com/krass91/TVPlayerBG/releases/download/v1.6.0/TVPlayerBG-1.6.0.apk` |
+| **Изходен код (ZIP)** | `https://github.com/krass91/TVPlayerBG/releases/download/v1.6.0/TVPlayerBG-1.6.0-source.zip` |
+| **Целият GitHub клон (ZIP)** | `https://github.com/krass91/TVPlayerBG/archive/refs/heads/main.zip` |
 
-## 🆕 Новини във версия 1.5.2 (поправки за Amazon Fire TV и TV кутии)
+Натиснете **Go** → изчакайте изтеглянето → **Install** (при първо инсталиране разрешете „Инсталиране от неизвестни източници“). За кода: след изтегляне на ZIP файла го отворете с файлов мениджър (или го копирайте на компютър и го разархивирайте).
 
-- **Без срив при избор на локален M3U файл на Amazon Fire TV / TV кутии без системен файлов мениджър.** Ако устройството няма системен документ-избор (SAF) или той не се отвори, приложението автоматично отваря **вградения си файлов браузър** (папки „Изтегляния“, „Памет“, нагоре/надолу с дистанционното) вместо да се срива.
-- **Разрешения и достъп до файлове:** добавени са `READ_EXTERNAL_STORAGE` (до Android 12) и `MANAGE_EXTERNAL_STORAGE` („All files access“ за Android 11+). В **Настройки → Данни** има нова карта **„Достъп до файлове“** със статус (Разрешено / Не е разрешено) и бутон за разрешаване; същият бутон се показва и във вградения файлов браузър при първо използване.
-- **По-удобно управление с дистанционното (Fire TV):** бутоните **|<< / >>|** (`MEDIA_REWIND` / `MEDIA_FAST_FORWARD`) вече сменят канала (а при архив — превключват с −10 / +10 сек); превключването на вградената картина при движение по картите изчаква **0,8 сек** (вместо 0,45 сек), за да не се рестартира потокът при бързо превъртане с D-pad на по-слаби устройства.
+> 🔐 SHA-256 на `TVPlayerBG-1.6.0.apk`: `2D66FBF8EF8959048F0CE53A197DB1FD9CCA725F0634A8F7A740926B07E98BF7`
+
+---
+
+## 🆕 Новини във версия 1.6.0
+
+- 🌍 **Избор на език: Български / English.** В **Настройки → Интерфейс** има карта **„Език“** с два бутона — **Български** и **English**. Промяната се прилага **веднага**, без рестартиране, и се запазва за следващото стартиране. Целият интерфейс — начален екран, канали, ТВ гид, архив, източници, настройки, съобщения за грешки и зареждане — е преведен на английски.
+- 📱 **Един APK за всички устройства.** Версия 1.6.0 обединява стабилната Android TV версия (1.5.1) и поправките за Amazon Fire TV Stick (1.5.2 / 1.5.3):
+  - вграден файлов браузър, когато устройството няма системен избор на файлове (Fire TV и TV кутии без файлов мениджър);
+  - разрешения и достъп до файлове („Достъп до файлове“ в Настройки → Данни);
+  - управление с дистанционното без автоматична клавиатура (OK върху поле, за да пишете);
+  - **EPG гид от локален файл** (`.xml` / `.xml.gz`);
+  - **запис (DVR)** на текущото предаване и списък със записи;
+  - бутоните **|<< / >>|** (Rewind / Fast Forward) на Fire TV дистанционното.
+- 📦 Всички стари версии (1.5.1 и 1.5.3) остават в хранилището за съвместимост.
 
 ---
 
@@ -52,13 +66,15 @@
 
 ## ✨ Какво може приложението
 
+- 🌍 **Български и английски интерфейс** — превключване с един бутон в **Настройки → Интерфейс**, веднага и без рестартиране.
 - 📃 **Три вида източници:** M3U плейлист (по URL, файл от устройството или поставен текст), **MAG Stalker** портал (Portal URL + MAC) и **Xtream Codes** (сървър, потребител, парола).
 - 🖼️ **Жива картина в интерфейса:** избраният канал се вижда и чува направо в началния екран — в панел **вдясно** на TV/таблет (на телефон — отгоре), докато разглеждате. При избор на друг канал картината и звукът се сменят автоматично.
 - 📺 **4K / HEVC / HDR канали с картина и звук:** хардуерно декодиране през SurfaceView, вградени **FFmpeg аудио** (AC-3, E-AC-3, DTS, DTS-HD, TrueHD, MP2/MP3) и **dav1d AV1** декодери, плюс автоматичен **MPV** fallback при нужда.
-- 🗓️ **Многоканален ТВ гид:** грид с колона канали, 24-часова линия, програмни блокове, линия „сега“ и детайлна лента. **Следва избраната категория**, отваря се директно на канала, който гледате, и маркира избрания канал с **бял контур**.
+- 🗓️ **Многоканален ТВ гид:** грид с колона канали, 24-часова линия, програмни блокове, линия „сега“ и детайлна лента. **Следва избраната категория**, отваря се директно на канала, който гледате, и маркира избрания канал с **бял контур**. EPG от XMLTV URL, локален файл (`.xml` / `.xml.gz`), Xtream `xmltv.php` или Stalker.
 - ⏪ **Архив (catch-up):** за канали, за които сървърът пази записи (Xtream `tv_archive`, Stalker `tv_archive`, M3U с `catchup` тагове) — списък на предаванията + медиа плейър с прогрес, **−10/+10 сек**, пауза и бутон **„На живо“**.
+- ⏺️ **Запис (DVR):** на цял екран — бутон **„Запис“** / **„Спри записа“**; записва живия поток като `.ts` файл на устройството; списък, възпроизвеждане и изтриване в **Настройки → Данни → „Записи (DVR)“**.
 - 🎮 **Дистанционно и Android TV:** D-pad навигация, **CH+/CH−**, **0–9** за номер на канал, **MENU** — списък с канали, **GUIDE** — ТВ гид, **Back** — назад; контролите на цял екран се **скриват автоматично след 15 секунди** без натискане и остава само картината.
-- ❤️ **Любими, история, търсене**, категории (чипове), продължи гледането, мини плейър… всичко на **100% български език**.
+- ❤️ **Любими, история, търсене**, категории (чипове), продължи гледането, мини плейър, **вграден файлов браузър** за локални M3U и EPG файлове.
 - 🎨 **Интерфейс** в модерен тъмен стил: странична навигация, hero изглед, стъклени карти и светещо лого **tvplayerbg**.
 
 ---
@@ -74,7 +90,7 @@
 | **Файл от устройството** | Изберете `.m3u` / `.m3u8` файл от паметта (на телефон/Google TV — системният избор; на Amazon Fire TV и TV кутии без файлов мениджър — вграденият файлов браузър с достъп до „Изтегляния“). При първо използване разрешете „Достъп до файлове“ (от **Настройки → Данни** или от самия браузър). |
 | **Поставен текст** | Копирайте съдържанието на листата и го поставете в полето |
 
-По избор добавете **EPG гид (URL)** за този източник (XMLTV `.xml` / `.xml.gz`), след което натиснете **„Запази и зареди EPG“**. Ако не зададете EPG за източника, се използва глобалният адрес от **Настройки → Данни → EPG гид**.
+По избор добавете **EPG гид (URL или локален файл)** за този източник (XMLTV `.xml` / `.xml.gz`), след което натиснете **„Запази и зареди EPG“**. Ако не зададете EPG за източника, се използва глобалният адрес от **Настройки → Данни → EPG гид**.
 
 ### 2. Зареждане и категории
 - Приложението изтегля листата (или я взима от кеша) и показва всички канали — **4097 канала** в примерната листа се зареждат за секунди.
@@ -86,7 +102,7 @@
 1. Отворите ли **Начало**, приложението автоматично пуска избрания канал в **панела вдясно** (на телефон — отгоре) — **със звук**.
 2. Като местите фокуса/докоснете друг канал (в Начало, в категориите или в списъка), картината и звукът в панела се сменят към него — виждате и чувате какво дават, преди да го отворите на голям екран.
 3. **„Гледай“ / OK** върху канал от който и да е списък (Начало, Канали, Любими, Търсене, ТВ гид) отваря канала **на цял екран**; ако вече върви като преглед, потокът продължава без рестарт.
-4. На цял екран има бутони: **Канали** (списък), **ТВ гид**, **Архив** (ако каналът има архив), предишен/следващ канал, пауза, звук и режим на картината (Побиране / Разтягане / Пълно). След **15 секунди** без натискане контролите изчезват — остава само картината; всяко натискане ги връща.
+4. На цял екран има бутони: **Канали** (списък), **ТВ гид**, **Архив** (ако каналът има архив), **Запис** (DVR), предишен/следващ канал, пауза, звук и режим на картината (Побиране / Разтягане / Пълно). След **15 секунди** без натискане контролите изчезват — остава само картината; всяко натискане ги връща.
 5. На **Начало** бутоните са: **„Гледай сега“** (цял екран), ♥ (любим) и **„Цял екран“**.
 
 ### 4. ТВ гид (програмата)
@@ -123,12 +139,13 @@
 
 ## ⬇️ Инсталация
 
-1. Изтеглете APK файла за вашето устройство (от бутона **Code → Download ZIP** или директно файла):
-   - **Android TV** → **[TVPlayerBG-1.5.1.apk](TVPlayerBG-1.5.1.apk)**
-   - **Amazon Fire TV Stick** → **[TVPlayerBG-1.5.3.apk](TVPlayerBG-1.5.3.apk)**
-2. Копирайте го на телевизора / телефона (USB, Google Drive, „Изпрати до TV“ и др.) и го отворете.
+1. Изтеглете APK файла (от бутона **Code → Download ZIP**, през **Downloader** с URL по-горе или директно):
+   - **[TVPlayerBG-1.6.0.apk](TVPlayerBG-1.6.0.apk)** — за Android TV, Amazon Fire TV Stick, таблет и телефон
+   - стари версии: [1.5.1 за Android TV](TVPlayerBG-1.5.1.apk) · [1.5.3 за Fire TV Stick](TVPlayerBG-1.5.3.apk) (само на български)
+2. Копирайте го на телевизора / телефона (USB, Google Drive, „Изпрати до TV“, Downloader и др.) и го отворете.
 3. Ако Android поиска — разрешете „Инсталиране от неизвестни източници“.
 4. Инсталирайте и отворете **TVPlayerBG**. На Android TV приложението се появява в лентата с приложения с банер и икона.
+5. За английски интерфейс: **Настройки → Интерфейс → Език → English**.
 
 > ℹ️ Приложението **не съдържа** вградени канали или плейлисти — вие добавяте свои собствени източници.
 
@@ -145,26 +162,29 @@
 | Android | minSdk 24 (7.0), targetSdk 36, compileSdk 37 |
 | ABI | arm64-v8a, armeabi-v7a, x86_64 |
 | Build | Gradle 9.7.1, AGP 9.1.0, Kotlin/Compose plugin 2.4.20, JDK 21 |
+| Езици на интерфейса | Български (по подразбиране), English |
 
 ```
 TVPlayerBG/
-├─ TVPlayerBG-1.5.1.apk        APK за Android TV (стабилната версия)
-├─ TVPlayerBG-1.5.3.apk        APK за Amazon Fire TV Stick (с поправките за Fire TV)
+├─ TVPlayerBG-1.6.0.apk        APK за Android TV, Fire TV Stick, таблет и телефон (BG + EN)
+├─ TVPlayerBG-1.5.1.apk        стара версия за Android TV (BG)
+├─ TVPlayerBG-1.5.3.apk        стара версия за Amazon Fire TV Stick (BG)
 ├─ app/
 │  ├─ src/main/java/com/tvplayerbg/app/
-│  │  ├─ AppController.kt       състояние, възпроизвеждане, преглед, архив
-│  │  ├─ player/                MpvEngine.kt, TvRenderersFactory.kt
+│  │  ├─ AppController.kt       състояние, възпроизвеждане, преглед, архив, запис
+│  │  ├─ player/                MpvEngine.kt, TvRenderersFactory.kt, RecordingManager.kt
 │  │  ├─ net/                   M3U, Stalker, Xtream клиенти, EPG
 │  │  ├─ repo/                  SourceRepository (канали, EPG, архив)
 │  │  ├─ store/                 Prefs
-│  │  └─ ui/                    Home, Channels, GuideGrid, PlayerUi, TvOverlays…
-│  ├─ src/main/res/             шрифтове (DM Sans, Montserrat Bold), лога,layout
+│  │  ├─ util/                  AppText.kt / EnStrings.kt (превод BG→EN), StorageAccess, LocaleHelper
+│  │  └─ ui/                    Home, Channels, GuideGrid, PlayerUi, TvOverlays, Settings…
+│  ├─ src/main/res/             шрифтове (DM Sans, Montserrat Bold), лога, layout
 │  ├─ libs/                     FFmpeg/dav1d decoder AAR файлове
 │  └─ keystore/                 тестов release ключ (tvplayerbg-release.jks)
 ├─ tests/mock_iptv_server.py    локален тестов сървър (M3U, Xtream, Stalker, EPG, архив)
 ├─ tools/                       generate_brand.py, make_promo.py
 ├─ screenshots/                 чисти и рекламни снимки
-└─ docs/                        пълна документация и рекламен текст
+└─ docs/                        пълна документация и рекламен текст (BG + EN)
 ```
 
 ### Билд от кода
@@ -182,3 +202,111 @@ $env:JAVA_HOME = "<път до JDK 21>"
 ## 📄 Лиценз
 
 Личен проект. Ползвайте свободно, но без гаранции. Приложението не съдържа канали, плейлисти или съдържание — всички източници се добавят от потребителя.
+
+---
+---
+
+# 🇬🇧 English
+
+# TVPlayerBG 📺
+
+**A modern IPTV player for Android TV, Amazon Fire TV Stick, tablets and phones** — available in **Bulgarian and English**, with a beautiful dark interface, a live preview built right into the home screen, 4K channels with picture and sound, a multi-channel TV guide, catch-up archive and DVR recording.
+
+> 📦 **Ready-to-install APKs** (Android 7.0+, arm64-v8a / armeabi-v7a / x86_64, ~74 MB):
+>
+> | APK | Description |
+> |---|---|
+> | **[TVPlayerBG-1.6.0.apk](TVPlayerBG-1.6.0.apk)** | **For all devices — Android TV, Amazon Fire TV Stick, tablet and phone.** New: **Български / English** language selector; includes all Fire TV fixes, EPG from a local file and DVR recording. |
+> | [TVPlayerBG-1.5.1.apk](TVPlayerBG-1.5.1.apk) | Older version — Bulgarian only (Android TV). |
+> | [TVPlayerBG-1.5.3.apk](TVPlayerBG-1.5.3.apk) | Older version — Bulgarian only (Amazon Fire TV Stick). |
+>
+> 🖼️ **Promo and clean screenshots:** [screenshots/](screenshots/)
+>
+> 📄 Full technical documentation (Bulgarian): [docs/README_FULL.md](docs/README_FULL.md) · Promo text: [docs/PROMO_TEXT.md](docs/PROMO_TEXT.md)
+
+## 📲 Download via Downloader (Fire TV / Android TV)
+
+Install **Downloader** (by AFTVnews) from the Amazon Appstore / Google Play, open the URL field and enter one of these addresses:
+
+| What | URL for Downloader |
+|---|---|
+| **APK (app)** | `https://github.com/krass91/TVPlayerBG/releases/download/v1.6.0/TVPlayerBG-1.6.0.apk` |
+| **Source code (ZIP)** | `https://github.com/krass91/TVPlayerBG/releases/download/v1.6.0/TVPlayerBG-1.6.0-source.zip` |
+| **Full GitHub branch (ZIP)** | `https://github.com/krass91/TVPlayerBG/archive/refs/heads/main.zip` |
+
+Press **Go** → wait for the download → **Install** (allow “Install from unknown sources” on first use). For the code, open the downloaded ZIP with a file manager, or copy it to a computer and unzip it.
+
+> 🔐 SHA-256 of `TVPlayerBG-1.6.0.apk`: `2D66FBF8EF8959048F0CE53A197DB1FD9CCA725F0634A8F7A740926B07E98BF7`
+
+## 🆕 What's new in 1.6.0
+
+- 🌍 **Language selector: Български / English.** **Settings → Interface** has a new **Language** card with two buttons — **Български** and **English**. The change applies **instantly**, without restarting, and is remembered on the next launch. The whole interface is translated — home, channels, TV guide, archive, sources, settings, error messages and loading states.
+- 📱 **One APK for every device.** Version 1.6.0 combines the stable Android TV build (1.5.1) with the Amazon Fire TV Stick fixes (1.5.2 / 1.5.3):
+  - built-in file browser when the device has no system file picker (Fire TV and TV boxes without a file manager);
+  - storage permissions and a “File access” card in Settings → Data;
+  - remote-friendly text fields (press OK on a field to start typing — the keyboard no longer pops up on focus);
+  - **EPG guide from a local file** (`.xml` / `.xml.gz`);
+  - **DVR recording** of the current programme with a recordings list;
+  - **|<< / >>|** (Rewind / Fast Forward) keys on Fire TV remotes.
+- 📦 Older versions (1.5.1 and 1.5.3) stay in the repository for compatibility.
+
+## ✨ Features
+
+- 🌍 **Bulgarian and English UI** — switch with one click in **Settings → Interface**, instantly and without restarting.
+- 📃 **Three source types:** M3U playlists (URL, local file or pasted text), **MAG Stalker** portals (Portal URL + MAC) and **Xtream Codes** accounts (server, username, password).
+- 🖼️ **Live preview inside the interface:** the selected channel plays with sound in a panel **on the right** on TV/tablet (on top on phones) while you browse. Changing the focused channel switches picture and sound automatically.
+- 📺 **4K / HEVC / HDR with picture and sound:** hardware decoding via SurfaceView, bundled **FFmpeg audio** decoders (AC-3, E-AC-3, DTS, DTS-HD, TrueHD, MP2/MP3) and **dav1d AV1**, plus automatic **MPV** fallback when needed.
+- 🗓️ **Multi-channel TV guide:** grid with channel column, 24-hour timeline, programme blocks, “now” line and a details bar. It **follows the selected category**, opens on the channel you are watching and marks it with a **white outline**. EPG from an XMLTV URL, a local file (`.xml` / `.xml.gz`), Xtream `xmltv.php` or Stalker.
+- ⏪ **Archive (catch-up):** for channels with server-side archive (Xtream `tv_archive`, Stalker `tv_archive`, M3U `catchup` tags) — list of past programmes and a media player with progress, **−10/+10 s**, pause and a **“Live”** button.
+- ⏺️ **DVR recording:** in fullscreen press **Record** / **Stop recording** to save the live stream as a `.ts` file on the device; play or delete recordings in **Settings → Data → Recordings (DVR)**.
+- 🎮 **Remote and Android TV:** D-pad navigation, **CH+/CH−**, **0–9** channel numbers, **MENU** — channel list, **GUIDE** — TV guide, **Back** — back; fullscreen controls **auto-hide after 15 seconds** of inactivity, and any key brings them back.
+- ❤️ **Favourites, history, search**, category chips, continue watching, mini player, **built-in file browser** for local M3U and EPG files.
+- 🎨 **Modern dark interface:** side navigation, hero layout, glass cards and a glowing **tvplayerbg** logo.
+
+## 📃 How it works with your playlist (M3U / M3U8)
+
+1. Open **Sources → Add source → M3U playlist**. You can add it **by URL** (`.m3u`, `.m3u8`, gzip), as a **file from the device** (system picker where available, otherwise the built-in file browser with access to “Downloads”), or by **pasting the playlist text**.
+2. Optionally add an **EPG guide** (XMLTV `.xml` / `.xml.gz`) for the source or set a global one in **Settings → Data → EPG guide**. Xtream sources use their server's `xmltv.php` automatically.
+3. Channels load and group into **categories** automatically (All, 4K, HD, News, Sport, Movies…). MAG Stalker portals and Xtream Codes accounts are supported the same way.
+4. On **Home**, the selected channel plays with sound in the right-hand panel (top panel on phones); moving focus to another channel switches picture and sound live.
+5. **Watch / OK** on any channel (Home, Channels, Favourites, Search, TV guide) opens it **fullscreen**; if it is already playing as a preview, playback continues without a restart.
+6. **TV guide** shows the channels of the current category, opens on the channel you are watching and highlights it. Remote: **▲▼** channel, **◀▶** programme, **OK** watch (past programmes with archive: “Watch recording”), **CH+/CH−** previous/next day, **Back** close.
+7. **Archive:** pick a finished programme and watch it with a progress bar, **−10 / +10 s**, pause and a **Live** button.
+8. On fullscreen, **Channels**, **TV guide**, **Archive** (when available), **Record** (DVR), previous/next channel, pause, sound and picture mode (Fit / Stretch / Fill) are available. Controls hide after **15 seconds** and any key brings them back.
+
+## 🎮 Remote (TV)
+
+| Button | Action |
+|---|---|
+| D-pad / OK | Navigate, select, open a channel |
+| **CH+ / CH−** (Page Up/Down) | Next / previous channel (in the TV guide — day) |
+| **0–9** | Enter a channel number (OK confirms, Back cancels) |
+| **MENU** | Fullscreen channel list |
+| **GUIDE** | Fullscreen TV guide |
+| **Media Play/Pause** | Pause / resume |
+| **\|<< / >>\|** (Rewind / Fast Forward, Fire TV) | Previous / next channel (in archive — −10 / +10 s) |
+| **Back** | Close an overlay / exit fullscreen |
+
+## ⬇️ Installation
+
+1. Download **[TVPlayerBG-1.6.0.apk](TVPlayerBG-1.6.0.apk)** (from the repository, the release page, or via **Downloader** with the URL above).
+2. Copy it to your TV / phone (USB, Google Drive, Send to TV, Downloader, etc.) and open it.
+3. Allow “Install from unknown sources” if Android asks.
+4. Install and open **TVPlayerBG**. On Android TV it appears in the apps row with its banner and icon.
+5. For the English interface: **Settings → Interface → Language → English**.
+
+> ℹ️ The app **does not contain** any built-in channels or playlists — you add your own sources and are responsible for the content you watch.
+
+## 🛠 Tech stack
+
+Kotlin + Jetpack Compose (Material 3) · AndroidX Media3 / ExoPlayer 1.8.0 with FFmpeg audio and dav1d AV1 decoder extensions · libmpv fallback · OkHttp · minSdk 24 (Android 7.0), targetSdk 36, compileSdk 37 · arm64-v8a, armeabi-v7a, x86_64 · Gradle 9.7.1, AGP 9.1.0, Kotlin/Compose 2.4.20, JDK 21.
+
+```powershell
+$env:JAVA_HOME = "<path to JDK 21>"
+.\gradlew.bat assembleRelease
+# output: app\build\outputs\apk\release\app-release.apk
+```
+
+## 📄 License
+
+Personal project. Free to use, without any warranty. The app does not include channels, playlists or content — all sources are added by the user.

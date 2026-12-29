@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -238,7 +239,7 @@ fun SplashScreen() {
             GlowWordmark(fontSize = 56.sp, glow = 1.15f, animated = true, letterSpacing = (-1.8).sp)
             Spacer(Modifier.height(14.dp))
             androidx.compose.material3.Text(
-                text = "ТВ. ТВОИТЕ КАНАЛИ. НАВСЯКЪДЕ.",
+                text = tr("ТВ. ТВОИТЕ КАНАЛИ. НАВСЯКЪДЕ."),
                 style = TextStyle(
                     fontFamily = DMSans,
                     fontWeight = FontWeight.SemiBold,
@@ -268,7 +269,7 @@ fun SplashScreen() {
             }
             Spacer(Modifier.height(16.dp))
             androidx.compose.material3.Text(
-                text = "iptv player за България",
+                text = tr("iptv player за България"),
                 style = TextStyle(fontFamily = DMSans, fontSize = 12.sp, color = Palette.TextTertiary, letterSpacing = 0.6.sp)
             )
         }

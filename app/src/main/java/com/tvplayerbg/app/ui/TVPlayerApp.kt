@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
@@ -473,7 +474,7 @@ private fun MobileTopBar(controller: AppController) {
             Spacer(Modifier.weight(1f))
             CircleIconButton(
                 icon = Icons.Rounded.Search,
-                contentDescription = "Търсене",
+                contentDescription = tr("Търсене"),
                 onClick = { controller.openSearch() },
                 size = 38.dp,
                 iconSize = 19.dp,
@@ -483,7 +484,7 @@ private fun MobileTopBar(controller: AppController) {
             Spacer(Modifier.width(8.dp))
             CircleIconButton(
                 icon = Icons.Rounded.Settings,
-                contentDescription = "Настройки",
+                contentDescription = tr("Настройки"),
                 onClick = { controller.selectTab(AppTab.SETTINGS) },
                 size = 38.dp,
                 iconSize = 19.dp,

@@ -1,5 +1,7 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -229,7 +231,7 @@ private fun HomeVideoPanel(controller: AppController, channel: Channel, modifier
                     Icon(Icons.Rounded.ErrorOutline, contentDescription = null, tint = Palette.Live, modifier = Modifier.size(28.dp))
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        controller.playerError ?: "Каналът не можа да стартира.",
+                        controller.playerError ?: tr("Каналът не можа да стартира."),
                         style = MaterialTheme.typography.bodyMedium,
                         color = Color.White,
                         textAlign = TextAlign.Center,
@@ -238,7 +240,7 @@ private fun HomeVideoPanel(controller: AppController, channel: Channel, modifier
                     )
                     Spacer(Modifier.height(10.dp))
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                        PrimaryPill(text = "Опитай отново", icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 40.dp)
+                        PrimaryPill(text = tr("Опитай отново"), icon = Icons.Rounded.Refresh, onClick = { controller.retryPlayback() }, height = 40.dp)
                         if (controller.canTryMpvForCurrent()) {
                             GhostPill(text = "MPV", icon = Icons.Rounded.PlayArrow, onClick = { controller.retryWithMpv() }, height = 40.dp)
                         }
@@ -250,7 +252,7 @@ private fun HomeVideoPanel(controller: AppController, channel: Channel, modifier
                     Column(horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(8.dp)) {
                         CircularProgressIndicator(modifier = Modifier.size(28.dp), color = Color.White, trackColor = Color.White.copy(alpha = 0.2f), strokeWidth = 2.6.dp)
                         Text(
-                            text = if (status == PlaybackStatus.BUFFERING) "Зареждане…" else "Свързване…",
+                            text = if (status == PlaybackStatus.BUFFERING) tr("Зареждане…") else tr("Свързване…"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                             color = Color.White.copy(alpha = 0.85f)
                         )
@@ -310,7 +312,7 @@ private fun HeroInfo(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(9.dp)) {
                 Box(Modifier.width(18.dp).height(2.dp).background(accent, RoundedCornerShape(2.dp)))
                 Text(
-                    text = (channel.group?.takeIf { it.isNotBlank() } ?: "IPTV КАНАЛ").uppercase(),
+                    text = (channel.group?.takeIf { it.isNotBlank() } ?: tr("IPTV КАНАЛ")).uppercase(),
                     style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.4.sp, fontSize = 12.sp),
                     color = accent,
                     maxLines = 1
@@ -346,12 +348,12 @@ private fun HeroInfo(
         if (now != null) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Text(
-                    "СЕГА",
+                    tr("СЕГА"),
                     style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.2.sp, fontSize = if (compact) 9.sp else 10.sp),
                     color = accent
                 )
                 Text(
-                    text = now.title ?: "Програма",
+                    text = now.title ?: tr("Програма"),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 14.sp else 16.sp),
                     color = Color.White,
                     maxLines = 1,
@@ -370,7 +372,7 @@ private fun HeroInfo(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 Box(Modifier.size(6.dp).background(Palette.Live, CircleShape))
                 Text(
-                    text = "На живо сега",
+                    text = tr("На живо сега"),
                     style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 14.sp else 16.sp),
                     color = Color.White
                 )
@@ -384,7 +386,7 @@ private fun HeroInfo(
             }
             Spacer(Modifier.height(3.dp))
         }
-        val nextLine = next?.let { "Следва  ${TimeUtil.clock(it.start)}  ${it.title.orEmpty()}" }
+        val nextLine = next?.let { trf("Следва  {0}  {1}", TimeUtil.clock(it.start), it.title.orEmpty()) }
         if (!nextLine.isNullOrBlank()) {
             Text(
                 text = nextLine,
@@ -402,24 +404,24 @@ private fun HeroInfo(
             val roomy = !compact && maxWidth >= 390.dp
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 10.dp)) {
                 PrimaryPill(
-                    text = if (compact || !roomy) "Гледай" else "Гледай сега",
+                    text = if (compact || !roomy) tr("Гледай") else tr("Гледай сега"),
                     icon = Icons.Rounded.PlayArrow,
                     onClick = { controller.openChannelFullscreen(channel) },
                     height = if (compact) 44.dp else 48.dp
                 )
                 CircleIconButton(
                     icon = if (fav) Icons.Rounded.Favorite else Icons.Rounded.FavoriteBorder,
-                    contentDescription = "Любим",
+                    contentDescription = tr("Любим"),
                     onClick = { controller.toggleFavorite(channel) },
                     tint = if (fav) Palette.Pink else Color.White,
                     size = if (compact) 44.dp else 48.dp
                 )
                 if (roomy) {
-                    GhostPill(text = "Цял екран", icon = Icons.Rounded.Fullscreen, onClick = openFullscreen)
+                    GhostPill(text = tr("Цял екран"), icon = Icons.Rounded.Fullscreen, onClick = openFullscreen)
                 } else {
                     CircleIconButton(
                         icon = Icons.Rounded.Fullscreen,
-                        contentDescription = "Цял екран",
+                        contentDescription = tr("Цял екран"),
                         onClick = openFullscreen,
                         size = if (compact) 44.dp else 48.dp
                     )
@@ -452,8 +454,8 @@ private fun LazyListScope.homeRowItems(
         item(key = "row-recents") {
             Column(Modifier.fillMaxWidth().padding(top = 6.dp)) {
                 SectionTitle(
-                    title = "Продължи гледането",
-                    subtitle = "Последно гледани канали",
+                    title = tr("Продължи гледането"),
+                    subtitle = tr("Последно гледани канали"),
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp)
                 )
                 Spacer(Modifier.height(8.dp))
@@ -482,10 +484,10 @@ private fun LazyListScope.homeRowItems(
         item(key = "row-favorites") {
             Column(Modifier.fillMaxWidth().padding(top = 12.dp)) {
                 SectionTitle(
-                    title = "Любими канали",
-                    subtitle = "${favorites.size} запазени",
+                    title = tr("Любими канали"),
+                    subtitle = trf("{0} запазени", favorites.size),
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp),
-                    trailing = { TrailingLink("Всички любими") { controller.selectTab(AppTab.FAVORITES) } }
+                    trailing = { TrailingLink(tr("Всички любими")) { controller.selectTab(AppTab.FAVORITES) } }
                 )
                 Spacer(Modifier.height(8.dp))
                 LazyRow(
@@ -521,11 +523,11 @@ private fun LazyListScope.homeRowItems(
         }
         Column(Modifier.fillMaxWidth().padding(top = if (recents.isEmpty() && favorites.isEmpty()) 0.dp else 12.dp)) {
             SectionTitle(
-                title = if (catId == Category.ALL) "Всички канали" else (effectiveCategory?.name ?: "Канали"),
-                subtitle = "${list.size} канала  •  ${controller.activeProfile?.displayName() ?: "TVPlayerBG"}",
+                title = if (catId == Category.ALL) tr("Всички канали") else (effectiveCategory?.name ?: tr("Канали")),
+                subtitle = trf("{0} канала  •  {1}", list.size, controller.activeProfile?.displayName() ?: "TVPlayerBG"),
                 modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 4.dp),
                 trailing = {
-                    TrailingLink("Всички канали") {
+                    TrailingLink(tr("Всички канали")) {
                         controller.selectedCategoryId = catId
                         controller.selectTab(AppTab.CHANNELS)
                     }
@@ -539,13 +541,13 @@ private fun LazyListScope.homeRowItems(
                 modifier = Modifier.fillMaxWidth()
             ) {
                 item(key = "chip-all") {
-                    CategoryChip("Всички", channels.size, catId == Category.ALL, glass = glass) {
+                    CategoryChip(tr("Всички"), channels.size, catId == Category.ALL, glass = glass) {
                         controller.selectedCategoryId = Category.ALL
                     }
                 }
                 if (favorites.isNotEmpty()) {
                     item(key = "chip-fav") {
-                        CategoryChip("Любими", favorites.size, catId == Category.FAVOURITES, glass = glass) {
+                        CategoryChip(tr("Любими"), favorites.size, catId == Category.FAVOURITES, glass = glass) {
                             controller.selectedCategoryId = Category.FAVOURITES
                         }
                     }
@@ -578,7 +580,7 @@ private fun LazyListScope.homeRowItems(
             }
             if (list.isEmpty()) {
                 Text(
-                    "Няма канали в тази категория.",
+                    tr("Няма канали в тази категория."),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Palette.TextSecondary,
                     modifier = Modifier.padding(horizontal = horizontalPadding, vertical = 18.dp)
@@ -645,13 +647,13 @@ private fun WelcomeContent(controller: AppController, compact: Boolean) {
                 CircularProgressIndicator(color = Color.White, trackColor = Color.White.copy(alpha = 0.14f), strokeWidth = 3.dp, modifier = Modifier.size(42.dp))
                 Spacer(Modifier.height(18.dp))
                 Text(
-                    "Зареждане на каналите…",
+                    tr("Зареждане на каналите…"),
                     style = MaterialTheme.typography.headlineMedium,
                     color = Color.White
                 )
                 Spacer(Modifier.height(6.dp))
                 Text(
-                    "Свързваме се с „${controller.activeProfile?.displayName() ?: "източника"}“. Това може да отнеме няколко секунди.",
+                    trf("Свързваме се с „{0}“. Това може да отнеме няколко секунди.", controller.activeProfile?.displayName() ?: tr("източника")),
                     style = MaterialTheme.typography.bodyMedium,
                     color = Palette.TextSecondary
                 )
@@ -671,20 +673,20 @@ private fun WelcomeContent(controller: AppController, compact: Boolean) {
             }
             Spacer(Modifier.height(16.dp))
             Text(
-                "Източникът не можа да бъде зареден",
+                tr("Източникът не можа да бъде зареден"),
                 style = MaterialTheme.typography.headlineLarge.copy(fontWeight = FontWeight.Bold, fontSize = if (compact) 26.sp else 36.sp),
                 color = Color.White
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                controller.loadError ?: "Няма намерени канали. Проверете настройките на източника и опитайте отново.",
+                controller.loadError ?: tr("Няма намерени канали. Проверете настройките на източника и опитайте отново."),
                 style = MaterialTheme.typography.bodyLarge,
                 color = Palette.TextSecondary
             )
             Spacer(Modifier.height(20.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                PrimaryPill("Опитай отново", Icons.Rounded.Refresh, { controller.refreshChannels(true) })
-                GhostPill("Източници", Icons.Rounded.Dns, { controller.selectTab(AppTab.SOURCES) })
+                PrimaryPill(tr("Опитай отново"), Icons.Rounded.Refresh, { controller.refreshChannels(true) })
+                GhostPill(tr("Източници"), Icons.Rounded.Dns, { controller.selectTab(AppTab.SOURCES) })
             }
         }
         return
@@ -697,13 +699,13 @@ private fun WelcomeContent(controller: AppController, compact: Boolean) {
             GlowWordmark(fontSize = 34.sp, glow = 1f, animated = false, letterSpacing = (-1.1).sp)
             Spacer(Modifier.height(16.dp))
             Text(
-                "Добре дошли в TVPlayerBG",
+                tr("Добре дошли в TVPlayerBG"),
                 style = MaterialTheme.typography.headlineMedium.copy(fontWeight = FontWeight.Bold, fontSize = 25.sp),
                 color = Color.White
             )
             Spacer(Modifier.height(8.dp))
             Text(
-                "Добавете своя M3U плейлист, MAG Stalker портал или Xtream Codes акаунт и гледайте каналите директно в красивия интерфейс на приложението.",
+                tr("Добавете своя M3U плейлист, MAG Stalker портал или Xtream Codes акаунт и гледайте каналите директно в красивия интерфейс на приложението."),
                 style = MaterialTheme.typography.bodyMedium,
                 color = Palette.TextSecondary
             )
@@ -722,13 +724,13 @@ private fun WelcomeContent(controller: AppController, compact: Boolean) {
         }
         Spacer(Modifier.height(22.dp))
         Text(
-            "Добре дошли в TVPlayerBG",
+            tr("Добре дошли в TVPlayerBG"),
             style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = 42.sp, lineHeight = 48.sp, letterSpacing = (-0.9).sp),
             color = Color.White
         )
         Spacer(Modifier.height(10.dp))
         Text(
-            "Един красив IPTV плейър за вашите M3U плейлисти, MAG Stalker портали и Xtream Codes акаунти.\nДобавете източник и гледайте канала директно в интерфейса — с любими, история и EPG програма.",
+            tr("Един красив IPTV плейър за вашите M3U плейлисти, MAG Stalker портали и Xtream Codes акаунти.\nДобавете източник и гледайте канала директно в интерфейса — с любими, история и EPG програма."),
             style = MaterialTheme.typography.bodyLarge.copy(fontSize = 17.sp, lineHeight = 26.sp),
             color = Palette.TextSecondary,
             modifier = Modifier.widthIn(max = 760.dp)
@@ -741,10 +743,10 @@ private fun WelcomeContent(controller: AppController, compact: Boolean) {
         }
         Spacer(Modifier.height(22.dp))
         Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-            FeatureTag(Icons.Rounded.PlayArrow, "Вграден плейър")
-            FeatureTag(Icons.Rounded.LiveTv, "Хиляди канали")
-            FeatureTag(Icons.Rounded.Schedule, "EPG програма")
-            FeatureTag(Icons.Rounded.Star, "Любими и история")
+            FeatureTag(Icons.Rounded.PlayArrow, tr("Вграден плейър"))
+            FeatureTag(Icons.Rounded.LiveTv, tr("Хиляди канали"))
+            FeatureTag(Icons.Rounded.Schedule, tr("EPG програма"))
+            FeatureTag(Icons.Rounded.Star, tr("Любими и история"))
         }
     }
 }
@@ -779,14 +781,14 @@ fun SourceTypeCard(
         else -> Color(0xFF3DE0B0)
     }
     val title = when (type) {
-        Profile.TYPE_M3U -> "M3U плейлист"
+        Profile.TYPE_M3U -> tr("M3U плейлист")
         Profile.TYPE_XTREAM -> "Xtream Codes"
         else -> "MAG Stalker"
     }
     val desc = when (type) {
-        Profile.TYPE_M3U -> "URL, M3U файл от устройството или поставен текст с EPG"
-        Profile.TYPE_XTREAM -> "Сървър, потребителско име и парола"
-        else -> "Portal URL и MAC адрес на устройството"
+        Profile.TYPE_M3U -> tr("URL, M3U файл от устройството или поставен текст с EPG")
+        Profile.TYPE_XTREAM -> tr("Сървър, потребителско име и парола")
+        else -> tr("Portal URL и MAC адрес на устройството")
     }
     val icon = when (type) {
         Profile.TYPE_M3U -> Icons.Rounded.LiveTv

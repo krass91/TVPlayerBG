@@ -1,5 +1,8 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.AppText
 import android.Manifest
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -85,10 +88,10 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 private enum class SettingsSection(val label: String, val icon: ImageVector, val eyebrow: String, val description: String) {
-    PLAYBACK("Възпроизвеждане", Icons.Rounded.PlayArrow, "ПЛЕЙЪР", "Буфер, картина и автоматично пускане"),
-    INTERFACE("Интерфейс", Icons.Rounded.Palette, "ИЗГЛЕД", "Номера, език и визуален стил"),
-    DATA("Данни", Icons.Rounded.Storage, "СЪХРАНЕНИЕ", "История, кеш и локални данни"),
-    ABOUT("Относно", Icons.Rounded.Info, "TVPLAYERBG", "Версия, характеристики и информация")
+    PLAYBACK(tr("Възпроизвеждане"), Icons.Rounded.PlayArrow, tr("ПЛЕЙЪР"), tr("Буфер, картина и автоматично пускане")),
+    INTERFACE(tr("Интерфейс"), Icons.Rounded.Palette, tr("ИЗГЛЕД"), tr("Номера, език и визуален стил")),
+    DATA(tr("Данни"), Icons.Rounded.Storage, tr("СЪХРАНЕНИЕ"), tr("История, кеш и локални данни")),
+    ABOUT(tr("Относно"), Icons.Rounded.Info, "TVPLAYERBG", tr("Версия, характеристики и информация"))
 }
 
 @Composable
@@ -111,11 +114,11 @@ fun SettingsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
             val hp = if (phone) 20.dp else 48.dp
             Column(Modifier.fillMaxSize()) {
                 Column(Modifier.fillMaxWidth().padding(start = hp, end = hp, top = if (phone) 14.dp else 30.dp, bottom = 8.dp)) {
-                    Text("НАСТРОЙКИ", style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (phone) 10.sp else 11.sp), color = Palette.Cyan)
+                    Text(tr("НАСТРОЙКИ"), style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 1.8.sp, fontSize = if (phone) 10.sp else 11.sp), color = Palette.Cyan)
                     Spacer(Modifier.height(5.dp))
-                    Text("Настройки", style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 27.sp else 36.sp, lineHeight = if (phone) 32.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
+                    Text(tr("Настройки"), style = MaterialTheme.typography.displayMedium.copy(fontWeight = FontWeight.Bold, fontSize = if (phone) 27.sp else 36.sp, lineHeight = if (phone) 32.sp else 42.sp, letterSpacing = (-0.6).sp), color = Color.White)
                     Spacer(Modifier.height(4.dp))
-                    Text("Настройте TVPlayerBG според вашия екран и връзка", style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (phone) 12.5.sp else 14.sp), color = Palette.TextSecondary)
+                    Text(tr("Настройте TVPlayerBG според вашия екран и връзка"), style = MaterialTheme.typography.bodyMedium.copy(fontSize = if (phone) 12.5.sp else 14.sp), color = Palette.TextSecondary)
                 }
 
                 if (phone) {
@@ -156,7 +159,7 @@ fun SettingsScreen(controller: AppController, wide: Boolean, modifier: Modifier 
                                 Column {
                                     GlowWordmark(fontSize = 17.sp, glow = 0.65f, letterSpacing = (-0.6).sp)
                                     Spacer(Modifier.height(4.dp))
-                                    Text("Версия ${controller.appVersion()}", style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp), color = Palette.TextSecondary)
+                                    Text(trf("Версия {0}", controller.appVersion()), style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp), color = Palette.TextSecondary)
                                 }
                             }
                         }
@@ -287,9 +290,9 @@ private fun PlaybackSettings(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Двигател за възпроизвеждане", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("Двигател за възпроизвеждане"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
                     Text(
-                        "ExoPlayer е най-бърз. MPV използва FFmpeg и възпроизвежда 4K HEVC 10-bit, AV1, VP9, AC-3, E-AC-3 и DTS, които ExoPlayer не поддържа на някои устройства.",
+                        tr("ExoPlayer е най-бърз. MPV използва FFmpeg и възпроизвежда 4K HEVC 10-bit, AV1, VP9, AC-3, E-AC-3 и DTS, които ExoPlayer не поддържа на някои устройства."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                         color = Palette.TextSecondary
                     )
@@ -297,16 +300,16 @@ private fun PlaybackSettings(controller: AppController) {
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OptionPill("Автоматично", "Exo → MPV", controller.playbackEngineState == "auto", Modifier.weight(1f)) { controller.setPlaybackEngine("auto") }
-                OptionPill("ExoPlayer", "само Exo", controller.playbackEngineState == "exo", Modifier.weight(1f)) { controller.setPlaybackEngine("exo") }
-                OptionPill("MPV", "4K / всички", controller.playbackEngineState == "mpv", Modifier.weight(1f)) { controller.setPlaybackEngine("mpv") }
+                OptionPill(tr("Автоматично"), "Exo → MPV", controller.playbackEngineState == "auto", Modifier.weight(1f)) { controller.setPlaybackEngine("auto") }
+                OptionPill("ExoPlayer", tr("само Exo"), controller.playbackEngineState == "exo", Modifier.weight(1f)) { controller.setPlaybackEngine("exo") }
+                OptionPill("MPV", tr("4K / всички"), controller.playbackEngineState == "mpv", Modifier.weight(1f)) { controller.setPlaybackEngine("mpv") }
             }
             Spacer(Modifier.height(10.dp))
             Text(
                 when (controller.playbackEngineState) {
-                    "mpv" -> "Всички канали се пускат през MPV. Най-добра съвместимост с 4K и нестандартни аудио формати."
-                    "exo" -> "Само ExoPlayer. Ако даден канал не тръгне, натиснете „Пусни с MPV“ върху съобщението за грешка."
-                    else -> "При неподдържан аудио или видео формат ExoPlayer автоматично предава потока на MPV, без да излизате от канала."
+                    "mpv" -> tr("Всички канали се пускат през MPV. Най-добра съвместимост с 4K и нестандартни аудио формати.")
+                    "exo" -> tr("Само ExoPlayer. Ако даден канал не тръгне, натиснете „Пусни с MPV“ върху съобщението за грешка.")
+                    else -> tr("При неподдържан аудио или видео формат ExoPlayer автоматично предава потока на MPV, без да излизате от канала.")
                 },
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp, lineHeight = 16.sp),
                 color = Palette.TextTertiary
@@ -324,19 +327,19 @@ private fun PlaybackSettings(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Буфер на потока", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
-                    Text("По-голям буфер помага при нестабилна връзка, по-малък ускорява превключването.", style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = Palette.TextSecondary)
+                    Text(tr("Буфер на потока"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("По-голям буфер помага при нестабилна връзка, по-малък ускорява превключването."), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = Palette.TextSecondary)
                 }
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OptionPill("Нисък", "1.2 сек", controller.bufferMsState == 1200, Modifier.weight(1f)) { controller.setBufferMs(1200) }
-                OptionPill("Стандартен", "1.8 сек", controller.bufferMsState == 1800, Modifier.weight(1f)) { controller.setBufferMs(1800) }
-                OptionPill("Висок", "3.2 сек", controller.bufferMsState == 3200, Modifier.weight(1f)) { controller.setBufferMs(3200) }
+                OptionPill(tr("Нисък"), tr("1.2 сек"), controller.bufferMsState == 1200, Modifier.weight(1f)) { controller.setBufferMs(1200) }
+                OptionPill(tr("Стандартен"), tr("1.8 сек"), controller.bufferMsState == 1800, Modifier.weight(1f)) { controller.setBufferMs(1800) }
+                OptionPill(tr("Висок"), tr("3.2 сек"), controller.bufferMsState == 3200, Modifier.weight(1f)) { controller.setBufferMs(3200) }
             }
             Spacer(Modifier.height(10.dp))
             Text(
-                "Промяната на буфера засяга новите потоци и влиза напълно в сила след следващо стартиране.",
+                tr("Промяната на буфера засяга новите потоци и влиза напълно в сила след следващо стартиране."),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
                 color = Palette.TextTertiary
             )
@@ -353,15 +356,15 @@ private fun PlaybackSettings(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Режим на картината", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
-                    Text("Как видео потокът да се показва в hero плейъра и на цял екран.", style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = Palette.TextSecondary)
+                    Text(tr("Режим на картината"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("Как видео потокът да се показва в hero плейъра и на цял екран."), style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp), color = Palette.TextSecondary)
                 }
             }
             Spacer(Modifier.height(14.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
-                OptionPill("Побиране", "цялата картина", controller.aspectMode() == 0, Modifier.weight(1f)) { controller.setAspect(0) }
-                OptionPill("Разтягане", "за цял екран", controller.aspectMode() == 1, Modifier.weight(1f)) { controller.setAspect(1) }
-                OptionPill("Пълно", "без черни ленти", controller.aspectMode() == 2, Modifier.weight(1f)) { controller.setAspect(2) }
+                OptionPill(tr("Побиране"), tr("цялата картина"), controller.aspectMode() == 0, Modifier.weight(1f)) { controller.setAspect(0) }
+                OptionPill(tr("Разтягане"), tr("за цял екран"), controller.aspectMode() == 1, Modifier.weight(1f)) { controller.setAspect(1) }
+                OptionPill(tr("Пълно"), tr("без черни ленти"), controller.aspectMode() == 2, Modifier.weight(1f)) { controller.setAspect(2) }
             }
         }
     }
@@ -370,8 +373,8 @@ private fun PlaybackSettings(controller: AppController) {
     SettingsCard {
         SettingRow(
             icon = Icons.Rounded.PlayArrow,
-            title = "Автоматично пускане",
-            subtitle = "Пусни последно гледания канал веднага при стартиране"
+            title = tr("Автоматично пускане"),
+            subtitle = tr("Пусни последно гледания канал веднага при стартиране")
         ) {
             ArcToggle(controller.autoPlayLastState) { controller.setAutoPlayLast(it) }
         }
@@ -382,7 +385,7 @@ private fun PlaybackSettings(controller: AppController) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Rounded.Info, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(18.dp))
             Text(
-                "Съвет: бутонът за режим на картината е до контролите на плейъра — можете да сменяте режима и по време на гледане.",
+                tr("Съвет: бутонът за режим на картината е до контролите на плейъра — можете да сменяте режима и по време на гледане."),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                 color = Palette.TextSecondary
             )
@@ -392,29 +395,57 @@ private fun PlaybackSettings(controller: AppController) {
 
 @Composable
 private fun InterfaceSettings(controller: AppController) {
+    val context = LocalContext.current
     SettingsCard {
         SettingRow(
             icon = Icons.Rounded.Tag,
-            title = "Номера на каналите",
-            subtitle = "Показвай номерата в списъците и в началния екран"
+            title = tr("Номера на каналите"),
+            subtitle = tr("Показвай номерата в списъците и в началния екран")
         ) {
             ArcToggle(controller.showNumbersState) { controller.setShowNumbers(it) }
         }
         CardDivider()
         SettingRow(
             icon = Icons.Rounded.Palette,
-            title = "Тема",
-            subtitle = "Тъмна • Arc стил с неонови акценти"
+            title = tr("Тема"),
+            subtitle = tr("Тъмна • Arc стил с неонови акценти")
         ) {
-            Tag("Тъмна", color = Palette.Cyan)
+            Tag(tr("Тъмна"), color = Palette.Cyan)
         }
-        CardDivider()
-        SettingRow(
-            icon = Icons.Rounded.Language,
-            title = "Език",
-            subtitle = "Български интерфейс"
-        ) {
-            Tag("БЪЛГАРСКИ", color = Palette.TextSecondary)
+    }
+    Spacer(Modifier.height(14.dp))
+
+    // Interface language: Bulgarian or English, applied live and remembered.
+    SettingsCard {
+        Column(Modifier.fillMaxWidth().padding(18.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Box(
+                    Modifier.size(42.dp).background(Palette.Cyan.copy(alpha = 0.10f), RoundedCornerShape(12.dp)).border(1.dp, Palette.Cyan.copy(alpha = 0.28f), RoundedCornerShape(12.dp)),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Icon(Icons.Rounded.Language, contentDescription = null, tint = Palette.Cyan, modifier = Modifier.size(21.dp))
+                }
+                Spacer(Modifier.width(13.dp))
+                Column(Modifier.weight(1f)) {
+                    Text(tr("Език"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(
+                        tr("Изберете езика на интерфейса на приложението"),
+                        style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
+                        color = Palette.TextSecondary
+                    )
+                }
+            }
+            Spacer(Modifier.height(14.dp))
+            Row(horizontalArrangement = Arrangement.spacedBy(8.dp), modifier = Modifier.fillMaxWidth()) {
+                OptionPill("Български", "BG", !AppText.english, Modifier.weight(1f)) { AppText.setEnglish(context, false) }
+                OptionPill("English", "EN", AppText.english, Modifier.weight(1f)) { AppText.setEnglish(context, true) }
+            }
+            Spacer(Modifier.height(10.dp))
+            Text(
+                tr("Промяната се прилага веднага и се запазва за следващото стартиране."),
+                style = MaterialTheme.typography.bodySmall.copy(fontSize = 11.5.sp),
+                color = Palette.TextTertiary
+            )
         }
     }
     Spacer(Modifier.height(14.dp))
@@ -426,7 +457,7 @@ private fun InterfaceSettings(controller: AppController) {
                 GlowWordmark(fontSize = 27.sp, glow = 0.85f, letterSpacing = (-0.9).sp)
                 Spacer(Modifier.height(5.dp))
                 Text(
-                    "Модерният интерфейс на TVPlayerBG е вдъхновен от Nuvio Arc: тъмна сцена, плаваща навигация, hero изглед и неоново сияние около логото.",
+                    tr("Модерният интерфейс на TVPlayerBG е вдъхновен от Nuvio Arc: тъмна сцена, плаваща навигация, hero изглед и неоново сияние около логото."),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                     color = Palette.TextSecondary
                 )
@@ -461,27 +492,27 @@ private fun FileAccessCard(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Достъп до файлове", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("Достъп до файлове"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
                     Text(
-                        "За избор на локален M3U файл от паметта на устройството (важно за Amazon Fire TV и TV кутии без файлов мениджър).",
+                        tr("За избор на локален M3U файл от паметта на устройството (важно за Amazon Fire TV и TV кутии без файлов мениджър)."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                         color = Palette.TextSecondary
                     )
                 }
                 Spacer(Modifier.width(10.dp))
-                Tag(if (granted) "РАЗРЕШЕНО" else "НЕ Е РАЗРЕШЕНО", color = if (granted) Palette.Green else Palette.Amber)
+                Tag(if (granted) tr("РАЗРЕШЕНО") else tr("НЕ Е РАЗРЕШЕНО"), color = if (granted) Palette.Green else Palette.Amber)
             }
             Spacer(Modifier.height(12.dp))
             if (granted) {
                 Text(
-                    "TVPlayerBG има достъп до файловете. При „Избери M3U файл от устройството“ ще се отвори системният избор или вграденият преглед на папки.",
+                    tr("TVPlayerBG има достъп до файловете. При „Избери M3U файл от устройството“ ще се отвори системният избор или вграденият преглед на папки."),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                     color = Palette.TextSecondary
                 )
             } else {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                     PrimaryPill(
-                        text = if (android.os.Build.VERSION.SDK_INT >= 30) "Разреши достъп до файлове" else "Разреши достъп",
+                        text = if (android.os.Build.VERSION.SDK_INT >= 30) tr("Разреши достъп до файлове") else tr("Разреши достъп"),
                         icon = Icons.Rounded.FolderOpen,
                         onClick = {
                             if (android.os.Build.VERSION.SDK_INT >= 30) {
@@ -492,11 +523,11 @@ private fun FileAccessCard(controller: AppController) {
                         },
                         height = 42.dp
                     )
-                    GhostPill("Провери отново", Icons.Rounded.Refresh, { tick++ }, height = 42.dp)
+                    GhostPill(tr("Провери отново"), Icons.Rounded.Refresh, { tick++ }, height = 42.dp)
                 }
                 Spacer(Modifier.height(8.dp))
                 Text(
-                    "Android не дава достъп до файлове автоматично при инсталиране — разрешете го оттук. Без него локалният M3U файл може да не е достъпен.",
+                    tr("Android не дава достъп до файлове автоматично при инсталиране — разрешете го оттук. Без него локалният M3U файл може да не е достъпен."),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 16.sp),
                     color = Palette.TextTertiary
                 )
@@ -522,9 +553,9 @@ private fun RecordingsCard(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("Записи (DVR)", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("Записи (DVR)"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
                     Text(
-                        "Записани предавания на устройството. На цял екран натиснете „Запис“, за да запишете текущия канал, и „Спри записа“, за да го запазите.",
+                        tr("Записани предавания на устройството. На цял екран натиснете „Запис“, за да запишете текущия канал, и „Спри записа“, за да го запазите."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                         color = Palette.TextSecondary
                     )
@@ -533,7 +564,7 @@ private fun RecordingsCard(controller: AppController) {
             if (files.isEmpty()) {
                 Spacer(Modifier.height(10.dp))
                 Text(
-                    "Още няма записи.",
+                    tr("Още няма записи."),
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp),
                     color = Palette.TextTertiary
                 )
@@ -560,8 +591,8 @@ private fun RecordingsCard(controller: AppController) {
                                 maxLines = 1
                             )
                         }
-                        GhostPill("Пусни", Icons.Rounded.PlayArrow, { controller.playRecording(file) }, height = 36.dp)
-                        GhostPill("Изтрий", Icons.Rounded.Delete, { controller.deleteRecording(file) }, height = 36.dp, tint = Color(0xFFFF8A8A))
+                        GhostPill(tr("Пусни"), Icons.Rounded.PlayArrow, { controller.playRecording(file) }, height = 36.dp)
+                        GhostPill(tr("Изтрий"), Icons.Rounded.Delete, { controller.deleteRecording(file) }, height = 36.dp, tint = Color(0xFFFF8A8A))
                     }
                 }
             }
@@ -580,26 +611,26 @@ private fun DataSettings(controller: AppController) {
     SettingsCard {
         SettingRow(
             icon = Icons.Rounded.History,
-            title = "История на гледането",
-            subtitle = if (controller.recents.isEmpty()) "Още няма гледани канали" else "${controller.recents.size} последно гледани канала в „Продължи гледането“"
+            title = tr("История на гледането"),
+            subtitle = if (controller.recents.isEmpty()) tr("Още няма гледани канали") else trf("{0} последно гледани канала в „Продължи гледането“", controller.recents.size)
         ) {
-            GhostPill("Изчисти", Icons.Rounded.DeleteSweep, { controller.clearRecents() }, height = 40.dp)
+            GhostPill(tr("Изчисти"), Icons.Rounded.DeleteSweep, { controller.clearRecents() }, height = 40.dp)
         }
         CardDivider()
         SettingRow(
             icon = Icons.Rounded.SdStorage,
-            title = "Кеш на източниците и EPG",
-            subtitle = "Кеширани канали: ${controller.channels.size}  •  Източници: ${controller.profiles.size}"
+            title = tr("Кеш на източниците и EPG"),
+            subtitle = trf("Кеширани канали: {0}  •  Източници: {1}", controller.channels.size, controller.profiles.size)
         ) {
-            GhostPill("Изчисти кеша", Icons.Rounded.Refresh, { controller.clearAllCaches() }, height = 40.dp)
+            GhostPill(tr("Изчисти кеша"), Icons.Rounded.Refresh, { controller.clearAllCaches() }, height = 40.dp)
         }
         CardDivider()
         SettingRow(
             icon = Icons.Rounded.LiveTv,
-            title = "Активен източник",
-            subtitle = controller.activeProfile?.let { "${it.displayName()}  •  ${profileTypeLabel(it.type)}" } ?: "Няма избран източник"
+            title = tr("Активен източник"),
+            subtitle = controller.activeProfile?.let { "${it.displayName()}  •  ${profileTypeLabel(it.type)}" } ?: tr("Няма избран източник")
         ) {
-            GhostPill("Смени", Icons.Rounded.ChevronRight, { controller.selectTab(com.tvplayerbg.app.AppTab.SOURCES) }, height = 40.dp)
+            GhostPill(tr("Смени"), Icons.Rounded.ChevronRight, { controller.selectTab(com.tvplayerbg.app.AppTab.SOURCES) }, height = 40.dp)
         }
     }
     Spacer(Modifier.height(14.dp))
@@ -607,7 +638,7 @@ private fun DataSettings(controller: AppController) {
         Row(Modifier.padding(16.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             Icon(Icons.Rounded.SdStorage, contentDescription = null, tint = Palette.Green, modifier = Modifier.size(18.dp))
             Text(
-                "Всички източници, пароли, любими канали и история се пазят само на това устройство. TVPlayerBG не изпраща данни към външни сървъри.",
+                tr("Всички източници, пароли, любими канали и история се пазят само на това устройство. TVPlayerBG не изпраща данни към външни сървъри."),
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 18.sp),
                 color = Palette.TextSecondary
             )
@@ -626,7 +657,7 @@ private fun EpgGuideCard(controller: AppController) {
     fun saveEpg(reload: Boolean) {
         val clean = url.trim()
         if (clean.isNotEmpty() && !Regex("^(https?|file)://", RegexOption.IGNORE_CASE).containsMatchIn(clean)) {
-            fieldError = "EPG адресът трябва да започва с http://, https:// или file:// (локален файл)."
+            fieldError = tr("EPG адресът трябва да започва с http://, https:// или file:// (локален файл).")
             return
         }
         fieldError = null
@@ -634,7 +665,7 @@ private fun EpgGuideCard(controller: AppController) {
         if (reload) {
             controller.refreshEpg()
         } else if (clean.isEmpty()) {
-            controller.showToast("EPG гайдът по подразбиране е изчистен")
+            controller.showToast(tr("EPG гайдът по подразбиране е изчистен"))
         }
     }
 
@@ -676,9 +707,9 @@ private fun EpgGuideCard(controller: AppController) {
                 }
                 Spacer(Modifier.width(13.dp))
                 Column(Modifier.weight(1f)) {
-                    Text("EPG гид", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
+                    Text(tr("EPG гид"), style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold, fontSize = 15.5.sp), color = Color.White)
                     Text(
-                        "XMLTV адрес (.xml или .xml.gz) за телевизионната програма. Може да зададете и индивидуален EPG гид за всеки източник при добавяне или редактиране.",
+                        tr("XMLTV адрес (.xml или .xml.gz) за телевизионната програма. Може да зададете и индивидуален EPG гид за всеки източник при добавяне или редактиране."),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.5.sp, lineHeight = 17.sp),
                         color = Palette.TextSecondary
                     )
@@ -686,10 +717,10 @@ private fun EpgGuideCard(controller: AppController) {
             }
             Spacer(Modifier.height(14.dp))
             ArcField(
-                label = "EPG гид по подразбиране (URL)",
+                label = tr("EPG гид по подразбиране (URL)"),
                 value = url,
                 onValueChange = { url = it; fieldError = null },
-                placeholder = "https://example.com/epg.xml или epg.xml.gz",
+                placeholder = tr("https://example.com/epg.xml или epg.xml.gz"),
                 keyboardType = androidx.compose.ui.text.input.KeyboardType.Uri,
                 imeAction = androidx.compose.ui.text.input.ImeAction.Done,
                 modifier = Modifier.fillMaxWidth()
@@ -741,16 +772,16 @@ private fun EpgGuideCard(controller: AppController) {
                         Icon(Icons.Rounded.Save, contentDescription = null, tint = Color(0xFF08080C), modifier = Modifier.size(18.dp))
                     }
                     Text(
-                        if (controller.epgLoading) "Зареждане на EPG…" else "Запази и зареди EPG",
+                        if (controller.epgLoading) tr("Зареждане на EPG…") else tr("Запази и зареди EPG"),
                         style = MaterialTheme.typography.labelLarge.copy(fontWeight = FontWeight.Bold, fontSize = 13.5.sp),
                         color = Color(0xFF08080C),
                         maxLines = 1
                     )
                 }
-                GhostPill("Обнови гайда", Icons.Rounded.Refresh, { controller.refreshEpg() }, height = 44.dp)
+                GhostPill(tr("Обнови гайда"), Icons.Rounded.Refresh, { controller.refreshEpg() }, height = 44.dp)
             }
             Spacer(Modifier.height(10.dp))
-            GhostPill("Избери EPG файл от устройството", Icons.Rounded.CalendarMonth, { openEpgFilePicker() }, height = 42.dp, tint = Palette.Cyan)
+            GhostPill(tr("Избери EPG файл от устройството"), Icons.Rounded.CalendarMonth, { openEpgFilePicker() }, height = 42.dp, tint = Palette.Cyan)
         }
     }
     if (showEpgFilePicker) {
@@ -759,7 +790,7 @@ private fun EpgGuideCard(controller: AppController) {
             properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)
         ) {
             LocalFilePicker(
-                title = "Избери EPG файл",
+                title = tr("Избери EPG файл"),
                 kind = "epg",
                 onDismiss = { showEpgFilePicker = false },
                 onPicked = { _, _, _ -> },
@@ -791,13 +822,13 @@ private fun AboutSettings(controller: AppController) {
             GlowWordmark(fontSize = 38.sp, glow = 1.05f, animated = false, letterSpacing = (-1.2).sp)
             Spacer(Modifier.height(8.dp))
             Text(
-                "IPTV ПЛЕЙЪР ЗА БЪЛГАРИЯ",
+                tr("IPTV ПЛЕЙЪР ЗА БЪЛГАРИЯ"),
                 style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold, letterSpacing = 2.2.sp, fontSize = 10.5.sp),
                 color = Palette.Cyan
             )
             Spacer(Modifier.height(16.dp))
             Text(
-                "TVPlayerBG е бърз и красив IPTV плейър за вашите M3U плейлисти, MAG Stalker портали и Xtream Codes акаунти. Изберете канал и той се възпроизвежда директно в началния екран — с EPG програма, любими, история и мини плейър.",
+                tr("TVPlayerBG е бърз и красив IPTV плейър за вашите M3U плейлисти, MAG Stalker портали и Xtream Codes акаунти. Изберете канал и той се възпроизвежда директно в началния екран — с EPG програма, любими, история и мини плейър."),
                 style = MaterialTheme.typography.bodyMedium.copy(fontSize = 14.sp, lineHeight = 22.sp),
                 color = Palette.TextSecondary,
                 textAlign = TextAlign.Center,
@@ -805,7 +836,7 @@ private fun AboutSettings(controller: AppController) {
             )
             Spacer(Modifier.height(18.dp))
             Row(horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-                Tag("Версия ${controller.appVersion()}", color = Palette.Cyan)
+                Tag(trf("Версия {0}", controller.appVersion()), color = Palette.Cyan)
                 Tag("M3U / M3U8", color = Palette.TextSecondary)
                 Tag("MAG STALKER", color = Palette.TextSecondary)
                 Tag("XTREAM CODES", color = Palette.TextSecondary)
@@ -817,14 +848,14 @@ private fun AboutSettings(controller: AppController) {
         SettingRow(
             icon = Icons.Rounded.Settings,
             title = "TVPlayerBG",
-            subtitle = "Вдъхновен от модерния интерфейс на Nuvio Arc. Икони: Material Icons. Шрифтове: DM Sans и Montserrat (SIL OFL)."
+            subtitle = tr("Вдъхновен от модерния интерфейс на Nuvio Arc. Икони: Material Icons. Шрифтове: DM Sans и Montserrat (SIL OFL).")
         ) {
             Text("1.0", style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold), color = Palette.TextTertiary)
         }
     }
     Spacer(Modifier.height(12.dp))
     Text(
-        "Приложението не съдържа вградени канали или плейлисти. Вие добавяте свои собствени източници и носите отговорност за съдържанието, което гледате.",
+        tr("Приложението не съдържа вградени канали или плейлисти. Вие добавяте свои собствени източници и носите отговорност за съдържанието, което гледате."),
         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp, lineHeight = 17.sp),
         color = Palette.TextTertiary,
         textAlign = TextAlign.Center,

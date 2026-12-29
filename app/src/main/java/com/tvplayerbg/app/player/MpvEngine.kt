@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.player
 
+import com.tvplayerbg.app.util.tr
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -126,7 +127,7 @@ class MpvEngine(
                             2, 3 -> Unit
                             else -> {
                                 loadedUrl = null
-                                callbacks.onMpvError("MPV не успя да декодира потока. Проверете дали каналът излъчва.")
+                                callbacks.onMpvError(tr("MPV не успя да декодира потока. Проверете дали каналът излъчва."))
                             }
                         }
                     }
@@ -198,7 +199,7 @@ class MpvEngine(
     fun load(info: StreamInfo) {
         if (released) return
         if (!ensureCreated()) {
-            callbacks.onMpvError("MPV двигателят не е наличен на това устройство.")
+            callbacks.onMpvError(tr("MPV двигателят не е наличен на това устройство."))
             return
         }
         userStopping = false
@@ -228,7 +229,7 @@ class MpvEngine(
         } catch (t: Throwable) {
             pendingLoad = null
             loadedUrl = null
-            callbacks.onMpvError("MPV не можа да стартира потока.")
+            callbacks.onMpvError(tr("MPV не можа да стартира потока."))
         }
     }
 
@@ -316,7 +317,7 @@ class MpvEngine(
         pendingDetach = null
         if (currentSurface === surface) return
         if (!ensureCreated()) {
-            callbacks.onMpvError("MPV двигателят не е наличен на това устройство.")
+            callbacks.onMpvError(tr("MPV двигателят не е наличен на това устройство."))
             return
         }
         val previous = currentSurface
@@ -355,7 +356,7 @@ class MpvEngine(
                 }
             }
         } catch (t: Throwable) {
-            callbacks.onMpvError("MPV не можа да прикачи видео повърхността.")
+            callbacks.onMpvError(tr("MPV не можа да прикачи видео повърхността."))
         }
     }
 
@@ -371,7 +372,7 @@ class MpvEngine(
             mediaStarted = true
             mpv.command("loadfile", info.url, "replace")
         } catch (_: Throwable) {
-            callbacks.onMpvError("MPV не можа да възстанови картината на новата повърхност.")
+            callbacks.onMpvError(tr("MPV не можа да възстанови картината на новата повърхност."))
         }
     }
 

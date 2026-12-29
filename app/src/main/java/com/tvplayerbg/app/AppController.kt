@@ -1,5 +1,7 @@
 package com.tvplayerbg.app
 
+import com.tvplayerbg.app.util.trf
+import com.tvplayerbg.app.util.tr
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -47,13 +49,13 @@ import java.io.File
 import java.util.Locale
 
 enum class AppTab(val label: String, val icon: ImageVector) {
-    HOME("Начало", Icons.Rounded.Home),
-    CHANNELS("Канали", Icons.Rounded.LiveTv),
-    GUIDE("ТВ гид", Icons.Rounded.CalendarMonth),
-    FAVORITES("Любими", Icons.Rounded.Favorite),
-    SEARCH("Търсене", Icons.Rounded.Search),
-    SOURCES("Източници", Icons.Rounded.Dns),
-    SETTINGS("Настройки", Icons.Rounded.Settings);
+    HOME(tr("Начало"), Icons.Rounded.Home),
+    CHANNELS(tr("Канали"), Icons.Rounded.LiveTv),
+    GUIDE(tr("ТВ гид"), Icons.Rounded.CalendarMonth),
+    FAVORITES(tr("Любими"), Icons.Rounded.Favorite),
+    SEARCH(tr("Търсене"), Icons.Rounded.Search),
+    SOURCES(tr("Източници"), Icons.Rounded.Dns),
+    SETTINGS(tr("Настройки"), Icons.Rounded.Settings);
 
     companion object {
         val bottomBarItems = listOf(HOME, CHANNELS, GUIDE, FAVORITES, SOURCES, SETTINGS)
@@ -570,9 +572,9 @@ class AppController(context: Context) {
     }
 
     fun aspectLabel(mode: Int): String = when (mode) {
-        1 -> "Разтягане"
-        2 -> "Пълно екранно покритие"
-        else -> "Побиране"
+        1 -> tr("Разтягане")
+        2 -> tr("Пълно екранно покритие")
+        else -> tr("Побиране")
     }
 
     fun setPlaybackEngine(value: String) {
@@ -584,7 +586,7 @@ class AppController(context: Context) {
     fun engineSettingLabel(): String = when (playbackEngineState) {
         "mpv" -> "MPV"
         "exo" -> "ExoPlayer"
-        else -> "Автоматично"
+        else -> tr("Автоматично")
     }
 
     fun activeEngineLabel(): String = if (backend == PlayerBackend.MPV) "MPV" else "ExoPlayer"
@@ -636,7 +638,7 @@ class AppController(context: Context) {
                 isBuffering = false
                 isPlaying = false
                 status = PlaybackStatus.ERROR
-                playerError = message ?: "Потокът не можа да бъде възпроизведен с MPV."
+                playerError = message ?: tr("Потокът не можа да бъде възпроизведен с MPV.")
             }
 
             override fun onMpvEnded() {
@@ -921,7 +923,7 @@ class AppController(context: Context) {
     private fun playExoStream(info: StreamInfo) {
         if (info.url.isNullOrBlank()) {
             status = PlaybackStatus.ERROR
-            playerError = "Каналът няма валиден адрес за възпроизвеждане."
+            playerError = tr("Каналът няма валиден адрес за възпроизвеждане.")
             return
         }
         backend = PlayerBackend.EXO
@@ -956,7 +958,7 @@ class AppController(context: Context) {
         } catch (e: Exception) {
             status = PlaybackStatus.ERROR
             isBuffering = false
-            playerError = "Потокът не можа да бъде стартиран."
+            playerError = tr("Потокът не можа да бъде стартиран.")
         }
     }
 
@@ -964,7 +966,7 @@ class AppController(context: Context) {
     private fun startMpv(info: StreamInfo) {
         if (info.url.isNullOrBlank()) {
             status = PlaybackStatus.ERROR
-            playerError = "Каналът няма валиден адрес за възпроизвеждане."
+            playerError = tr("Каналът няма валиден адрес за възпроизвеждане.")
             return
         }
         resetVideoWatchdog()
@@ -1222,7 +1224,7 @@ class AppController(context: Context) {
         if (released || isRecording) return
         val info = currentStream
         if (info == null || info.url.isNullOrBlank()) {
-            showToast("Няма активен поток за запис.")
+            showToast(tr("Няма активен поток за запис."))
             return
         }
         val name = playingChannel?.safeName() ?: selectedChannel?.safeName() ?: "channel"
@@ -1235,7 +1237,7 @@ class AppController(context: Context) {
                 recordingChannelName = name
                 handler.removeCallbacks(recordingTicker)
                 handler.postDelayed(recordingTicker, 1000L)
-                showToast("Записът започна…")
+                showToast(tr("Записът започна…"))
             }
 
             override fun onRecordingStopped(file: File?, error: String?) {
@@ -1246,13 +1248,13 @@ class AppController(context: Context) {
                 recordingsVersion++
                 if (file != null) {
                     val mb = (file.length() / (1024L * 1024L)).coerceAtLeast(1L)
-                    showToast("Записът е запазен: ${file.name} ($mb MB)")
+                    showToast(trf("Записът е запазен: {0} ({1} MB)", file.name, mb))
                 } else {
-                    showToast(error ?: "Записът не успя.")
+                    showToast(error ?: tr("Записът не успя."))
                 }
             }
         })
-        if (!started) showToast("Записът не можа да стартира.")
+        if (!started) showToast(tr("Записът не можа да стартира."))
     }
 
     fun stopRecording() {
@@ -1270,14 +1272,14 @@ class AppController(context: Context) {
         runCatching { file.delete() }
         recordingsVersion++
         if (localRecording?.absolutePath == file.absolutePath) localRecording = null
-        showToast("Записът е изтрит")
+        showToast(tr("Записът е изтрит"))
     }
 
     /** Plays a locally recorded file (DVR .ts) in the fullscreen player. */
     fun playRecording(file: File) {
         if (released) return
         if (!file.exists()) {
-            showToast("Файлът не е намерен.")
+            showToast(tr("Файлът не е намерен."))
             return
         }
         playRequestId++
@@ -1316,7 +1318,7 @@ class AppController(context: Context) {
         } catch (_: Throwable) {
             status = PlaybackStatus.ERROR
             isBuffering = false
-            playerError = "Записът не може да бъде пуснат."
+            playerError = tr("Записът не може да бъде пуснат.")
         }
     }
 
@@ -1355,7 +1357,7 @@ class AppController(context: Context) {
         if (found != null) {
             playChannel(found, keepFullscreen = isFullscreen)
         } else {
-            showToast("Канал $number не е намерен")
+            showToast(trf("Канал {0} не е намерен", number))
         }
     }
 
@@ -1449,7 +1451,7 @@ class AppController(context: Context) {
     fun toggleFavorite(channel: Channel): Boolean {
         val added = repo.toggleFavorite(channel)
         updateFavoritesState()
-        showToast(if (added) "Добавено в любими" else "Премахнато от любими")
+        showToast(if (added) tr("Добавено в любими") else tr("Премахнато от любими"))
         return added
     }
 
@@ -1630,7 +1632,7 @@ class AppController(context: Context) {
     fun clearRecents() {
         activeProfile?.let { prefs.clearRecentChannels(it.id) }
         recents = emptyList()
-        showToast("Историята е изчистена")
+        showToast(tr("Историята е изчистена"))
     }
 
     /** Saves the guide URL used by M3U / MAG sources that do not define their own EPG link. */
@@ -1647,7 +1649,7 @@ class AppController(context: Context) {
         if (epgLoading) return
         val profile = activeProfile
         if (profile == null) {
-            epgError = "Няма активен източник. Първо добавете източник."
+            epgError = tr("Няма активен източник. Първо добавете източник.")
             epgStatus = null
             return
         }
@@ -1659,13 +1661,13 @@ class AppController(context: Context) {
             if (feed != null) {
                 val channelsWithGuide = feed.programmes.size
                 val programmes = feed.programmes.values.sumOf { it.size }
-                epgStatus = "EPG гидът е зареден: $programmes предавания за $channelsWithGuide канала."
+                epgStatus = trf("EPG гидът е зареден: {0} предавания за {1} канала.", programmes, channelsWithGuide)
                 epgError = null
                 updateNowPlaying()
             } else {
                 epgStatus = null
                 epgError = if (error == "no_epg_url") {
-                    "Няма зададен EPG URL. Въведете адрес по-долу или в настройките на източника."
+                    tr("Няма зададен EPG URL. Въведете адрес по-долу или в настройките на източника.")
                 } else {
                     translateError(error ?: "epg_failed")
                 }
@@ -1675,18 +1677,18 @@ class AppController(context: Context) {
 
     /** Text shown next to the EPG field based on the active source's effective guide. */
     fun activeEpgHint(): String {
-        val profile = activeProfile ?: return "Няма активен източник"
+        val profile = activeProfile ?: return tr("Няма активен източник")
         return when {
-            !profile.epgUrl.isNullOrBlank() -> "Активният източник използва собствен EPG URL."
-            profile.isXtream() -> "Xtream източникът използва EPG от своя сървър (xmltv.php)."
-            !defaultEpgState.isBlank() -> "Активният източник използва EPG гйда по подразбиране."
-            else -> "Няма зададен EPG URL за активния източник."
+            !profile.epgUrl.isNullOrBlank() -> tr("Активният източник използва собствен EPG URL.")
+            profile.isXtream() -> tr("Xtream източникът използва EPG от своя сървър (xmltv.php).")
+            !defaultEpgState.isBlank() -> tr("Активният източник използва EPG гйда по подразбиране.")
+            else -> tr("Няма зададен EPG URL за активния източник.")
         }
     }
 
     fun clearAllCaches() {
         repo.clearAllCaches()
-        showToast("Кешът е изчистен")
+        showToast(tr("Кешът е изчистен"))
         if (activeProfile != null) startLoad(force = true, autoPlay = false, onDone = null)
     }
 
@@ -1696,37 +1698,37 @@ class AppController(context: Context) {
 
     fun translateError(raw: String?): String {
         val value = raw?.trim().orEmpty()
-        if (value.isEmpty()) return "Възникна неочаквана грешка."
+        if (value.isEmpty()) return tr("Възникна неочаквана грешка.")
         val lower = value.lowercase(Locale.US)
         return when {
-            lower == "no_profile" -> "Няма избран източник."
-            lower == "epg_file_missing" -> "EPG файлът не е намерен. Изберете го отново от устройството."
-            lower == "epg_empty" || lower == "epg_too_large" -> "EPG файлът е празен или твърде голям."
+            lower == "no_profile" -> tr("Няма избран източник.")
+            lower == "epg_file_missing" -> tr("EPG файлът не е намерен. Изберете го отново от устройството.")
+            lower == "epg_empty" || lower == "epg_too_large" -> tr("EPG файлът е празен или твърде голям.")
             lower == "no_channels" || lower == "empty_playlist" || lower == "no_playlist" ->
-                "Не са намерени канали в този източник."
+                tr("Не са намерени канали в този източник.")
             lower == "handshake_failed" || lower == "portal_error" || lower == "html_reply" ->
-                "Порталът отхвърли връзката. Проверете адреса и MAC адреса."
-            lower == "profile_rejected" -> "Порталът отказа профила. MAC адресът не е разрешен."
-            lower == "invalid_url" -> "Адресът не е валиден. Използвайте http:// или https://."
-            lower == "account_inactive" -> "Акаунтът е неактивен или е изтекъл."
+                tr("Порталът отхвърли връзката. Проверете адреса и MAC адреса.")
+            lower == "profile_rejected" -> tr("Порталът отказа профила. MAC адресът не е разрешен.")
+            lower == "invalid_url" -> tr("Адресът не е валиден. Използвайте http:// или https://.")
+            lower == "account_inactive" -> tr("Акаунтът е неактивен или е изтекъл.")
             lower == "invalid_reply" || lower == "invalid_json" || lower == "empty_body" ->
-                "Сървърът върна невалиден отговор. Проверете адреса."
+                tr("Сървърът върна невалиден отговор. Проверете адреса.")
             lower.startsWith("http 401") || lower.startsWith("http 403") ->
-                "Достъпът е отказан. Проверете потребителското име и паролата."
-            lower.startsWith("http 404") -> "Адресът не е намерен (HTTP 404)."
-            lower.startsWith("http 5") -> "Сървърът е временно недостъпен. Опитайте отново."
-            lower.startsWith("http ") -> "Сървърът върна грешка ($value)."
-            lower == "playlist_too_large" -> "Плейлистът е твърде голям."
-            lower == "playlist_gzip_failed" -> "Плейлистът е повреден (gzip)."
-            lower == "no_stream" -> "Каналът няма достъпен поток в момента."
-            lower == "unsupported_stream" -> "Форматът на потока не се поддържа."
-            lower == "no_endpoint" -> "Не е намерен работещ адрес на портала."
-            lower == "source_failed" -> "Източникът не можа да бъде зареден."
-            lower.contains("timeout") || lower.contains("timed out") -> "Сървърът не отговаря навреме. Опитайте отново."
+                tr("Достъпът е отказан. Проверете потребителското име и паролата.")
+            lower.startsWith("http 404") -> tr("Адресът не е намерен (HTTP 404).")
+            lower.startsWith("http 5") -> tr("Сървърът е временно недостъпен. Опитайте отново.")
+            lower.startsWith("http ") -> trf("Сървърът върна грешка ({0}).", value)
+            lower == "playlist_too_large" -> tr("Плейлистът е твърде голям.")
+            lower == "playlist_gzip_failed" -> tr("Плейлистът е повреден (gzip).")
+            lower == "no_stream" -> tr("Каналът няма достъпен поток в момента.")
+            lower == "unsupported_stream" -> tr("Форматът на потока не се поддържа.")
+            lower == "no_endpoint" -> tr("Не е намерен работещ адрес на портала.")
+            lower == "source_failed" -> tr("Източникът не можа да бъде зареден.")
+            lower.contains("timeout") || lower.contains("timed out") -> tr("Сървърът не отговаря навреме. Опитайте отново.")
             lower.contains("failed to connect") || lower.contains("unknownhost") || lower.contains("unable to resolve") || lower.contains("connectexception") ->
-                "Няма връзка със сървъра. Проверете интернет и адреса."
-            lower.contains("ssl") || lower.contains("certificate") -> "Проблем със SSL сертификата на сървъра."
-            else -> "Грешка: $value"
+                tr("Няма връзка със сървъра. Проверете интернет и адреса.")
+            lower.contains("ssl") || lower.contains("certificate") -> tr("Проблем със SSL сертификата на сървъра.")
+            else -> trf("Грешка: {0}", value)
         }
     }
 
@@ -1734,18 +1736,18 @@ class AppController(context: Context) {
         return when (error.errorCode) {
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_FAILED,
             PlaybackException.ERROR_CODE_IO_NETWORK_CONNECTION_TIMEOUT ->
-                "Няма връзка с потока. Проверете интернет връзката."
+                tr("Няма връзка с потока. Проверете интернет връзката.")
             PlaybackException.ERROR_CODE_IO_BAD_HTTP_STATUS ->
-                "Сървърът отказа потока. Възможно е връзката да е изтекла."
+                tr("Сървърът отказа потока. Възможно е връзката да е изтекла.")
             PlaybackException.ERROR_CODE_IO_FILE_NOT_FOUND ->
-                "Потокът не е намерен (404)."
+                tr("Потокът не е намерен (404).")
             PlaybackException.ERROR_CODE_DECODING_FAILED,
             PlaybackException.ERROR_CODE_DECODER_INIT_FAILED ->
-                "Потокът използва неподдържан аудио или видео формат."
+                tr("Потокът използва неподдържан аудио или видео формат.")
             PlaybackException.ERROR_CODE_PARSING_CONTAINER_MALFORMED,
             PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED ->
-                "Потокът е повреден или с неподдържан формат."
-            else -> "Потокът не можа да се възпроизведе. Опитайте отново."
+                tr("Потокът е повреден или с неподдържан формат.")
+            else -> tr("Потокът не можа да се възпроизведе. Опитайте отново.")
         }
     }
 

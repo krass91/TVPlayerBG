@@ -1,5 +1,6 @@
 package com.tvplayerbg.app.ui
 
+import com.tvplayerbg.app.util.tr
 import android.view.KeyEvent as AndroidKeyEvent
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -280,7 +281,7 @@ fun GuideGrid(
                     contentAlignment = Alignment.CenterStart
                 ) {
                     Text(
-                        if (compact) "КАНАЛ" else "КАНАЛ / ЧАС",
+                        if (compact) tr("КАНАЛ") else tr("КАНАЛ / ЧАС"),
                         style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, letterSpacing = if (compact) 0.8.sp else 1.2.sp, fontSize = if (compact) 9.sp else 10.sp),
                         color = Palette.TextSecondary,
                         maxLines = 1
@@ -547,7 +548,7 @@ private fun GuideGridRow(
                     )
                     if (!compact) {
                         Text(
-                            channel.group?.takeIf { it.isNotBlank() } ?: "Канал",
+                            channel.group?.takeIf { it.isNotBlank() } ?: tr("Канал"),
                             style = MaterialTheme.typography.bodySmall.copy(fontSize = 10.5.sp),
                             color = if (isCurrentChannel) Color.White.copy(alpha = 0.78f) else Palette.TextTertiary,
                             maxLines = 1,
@@ -577,7 +578,7 @@ private fun GuideGridRow(
                 }
                 if (programmes.isEmpty()) {
                     Text(
-                        "Няма програма за този канал",
+                        tr("Няма програма за този канал"),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 12.sp),
                         color = Palette.TextTertiary,
                         modifier = Modifier.align(Alignment.CenterStart).padding(start = 16.dp)
@@ -662,7 +663,7 @@ private fun GuideProgrammeBlock(
                     Box(Modifier.size(if (compact) 4.dp else 5.dp).background(Palette.Live, CircleShape))
                     if (!compact) {
                         Text(
-                            "СЕГА",
+                            tr("СЕГА"),
                             style = MaterialTheme.typography.labelSmall.copy(fontWeight = FontWeight.Bold, fontSize = 8.5.sp, letterSpacing = 0.5.sp),
                             color = Color.White,
                             maxLines = 1
@@ -672,7 +673,7 @@ private fun GuideProgrammeBlock(
             }
             Spacer(Modifier.height(1.dp))
             Text(
-                text = programme.title?.takeIf { it.isNotBlank() } ?: "Без заглавие",
+                text = programme.title?.takeIf { it.isNotBlank() } ?: tr("Без заглавие"),
                 style = MaterialTheme.typography.titleSmall.copy(
                     fontWeight = FontWeight.SemiBold,
                     fontSize = if (compact) 11.sp else 13.5.sp,
@@ -708,20 +709,20 @@ private fun GuideDetailStrip(
             Column(Modifier.weight(1f)) {
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     Text(
-                        text = programme.title?.takeIf { it.isNotBlank() } ?: "Без заглавие",
+                        text = programme.title?.takeIf { it.isNotBlank() } ?: tr("Без заглавие"),
                         style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.SemiBold, fontSize = if (compact) 13.sp else 15.sp),
                         color = Color.White,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         modifier = Modifier.weight(1f, fill = false)
                     )
-                    if (!compact && programme.liveAt(System.currentTimeMillis())) LiveBadge(text = "СЕГА", compact = true)
+                    if (!compact && programme.liveAt(System.currentTimeMillis())) LiveBadge(text = tr("СЕГА"), compact = true)
                 }
                 Text(
                     text = if (compact) {
                         "${TimeUtil.clock(programme.start)} – ${TimeUtil.clock(programme.end)}  •  ${channel.safeName()}"
                     } else {
-                        "${TimeUtil.clock(programme.start)} – ${TimeUtil.clock(programme.end)}  •  ${channel.safeName()}  •  ${channel.group?.takeIf { it.isNotBlank() } ?: "Канал"}"
+                        "${TimeUtil.clock(programme.start)} – ${TimeUtil.clock(programme.end)}  •  ${channel.safeName()}  •  ${channel.group?.takeIf { it.isNotBlank() } ?: tr("Канал")}"
                     },
                     style = MaterialTheme.typography.bodySmall.copy(fontSize = if (compact) 10.5.sp else 12.sp),
                     color = Palette.TextSecondary,
@@ -743,7 +744,7 @@ private fun GuideDetailStrip(
             Spacer(Modifier.width(if (compact) 8.dp else 16.dp))
             val canArchive = controller.canPlayArchive(channel, programme)
             PrimaryPill(
-                text = if (canArchive) "Гледай запис" else "Гледай",
+                text = if (canArchive) tr("Гледай запис") else tr("Гледай"),
                 icon = if (canArchive) Icons.Rounded.History else Icons.Rounded.PlayArrow,
                 onClick = { if (canArchive) controller.playArchive(channel, programme) else controller.openChannelFullscreen(channel) },
                 height = if (compact) 36.dp else 40.dp
@@ -755,9 +756,9 @@ private fun GuideDetailStrip(
             }
             Text(
                 if (compact) {
-                    "▲▼ канал  •  ◀▶ предаване  •  OK гледай"
+                    tr("▲▼ канал  •  ◀▶ предаване  •  OK гледай")
                 } else {
-                    "Дистанционно: ▲▼ канал  •  ◀▶ предаване  •  OK гледай  •  CH+/CH− ден  •  ◀ от първото предаване – меню"
+                    tr("Дистанционно: ▲▼ канал  •  ◀▶ предаване  •  OK гледай  •  CH+/CH− ден  •  ◀ от първото предаване – меню")
                 },
                 style = MaterialTheme.typography.bodySmall.copy(fontSize = if (compact) 11.sp else 12.sp),
                 color = Palette.TextSecondary,
